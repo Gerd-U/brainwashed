@@ -216,12 +216,13 @@ export class RoomManager {
       if (!room || !playerId) return;
       const res = G.flipCard(room.state, playerId, Number(index), Date.now());
       if (!res.ok) return; // double taps, out-of-turn flips, flips during animations: ignored
-      this.commit(room, res.value.state);
+      // The reveal goes first so the host can start the lift animation before the sync.
       this.emit(room).emit('card:revealed', {
         index: Number(index),
         card: res.value.card,
         playerId,
       });
+      this.commit(room, res.value.state);
     });
 
     socket.on('disconnect', () => {

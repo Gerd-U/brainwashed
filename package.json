@@ -17,7 +17,8 @@
     "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "bots": "node scripts/bots.mjs"
   },
   "engines": {
     "node": ">=20"

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import type { GameState, Player } from '@brainwashed/shared';
+import Chibi from '../components/chibi/Chibi';
 import { socket } from '../lib/socket';
 import { secondsLeft, useNow } from '../lib/useNow';
 
@@ -15,6 +16,7 @@ export default function MyTurn({ state, me }: { state: GameState; me: Player }) 
   return (
     <main className="player my-turn">
       <div className="my-turn-head">
+        <Chibi animal={me.animal} state="turn" size={72} />
         <h2>Your turn, {me.name}!</h2>
         <span className={`turn-timer ${secondsLeft(state.turnEndsAt, now) <= 5 ? 'urgent' : ''}`}>
           {state.phase === 'playing' ? `${secondsLeft(state.turnEndsAt, now)}s` : '…'}

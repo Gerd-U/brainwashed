@@ -23,7 +23,7 @@ export type Rng = () => number;
 
 export const ROUND_INTRO_MS = 3000;
 /** Time the host needs to lift and turn the second card before the result. */
-export const FLIP_SETTLE_MS = 1200;
+export const FLIP_SETTLE_MS = 1700;
 export const MISS_SHOW_MS = 3000;
 export const MATCH_SHOW_MS = 6000;
 export const DISCONNECTED_GRACE_MS = 10_000;

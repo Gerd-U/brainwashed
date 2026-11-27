@@ -4,9 +4,11 @@ import { currentPlayerId, pairsLeft, playerById } from '../lib/game';
 import { secondsLeft, useNow } from '../lib/useNow';
 import Board from './Board';
 import TurnQueue from './TurnQueue';
+import { useLift } from './useLift';
 
 export default function HostGame({ state }: { state: GameState }) {
   const now = useNow();
+  const lift = useLift(state);
   const current = playerById(state, currentPlayerId(state));
   const match = state.reveal?.stage === 'shown' && state.reveal.match ? state.lastMatch : undefined;
   const matcher = playerById(state, match?.playerId);
@@ -21,7 +23,7 @@ export default function HostGame({ state }: { state: GameState }) {
         <span>{pairsLeft(state)}/6 left</span>
       </header>
       <section className="board-area">
-        <Board state={state} />
+        <Board state={state} lift={lift} />
         {current && state.phase === 'playing' && (
           <p className="turn-hint">
             {current.name}&apos;s turn · {secondsLeft(state.turnEndsAt, now)}s

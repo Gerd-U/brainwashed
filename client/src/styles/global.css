@@ -483,6 +483,7 @@ button {
   inset: 0;
   display: grid;
   place-content: center;
+  justify-items: center;
   text-align: center;
   z-index: 20;
   background: #0d0618ee;
@@ -495,4 +496,27 @@ button {
 }
 .result-overlay.nope h1 {
   color: var(--pink);
+}
+
+.chibi-gallery {
+  padding: 2rem;
+}
+.chibi-gallery td,
+.chibi-gallery th {
+  padding: 0.4rem 1rem;
+  text-align: center;
+}
+.avatar {
+  overflow: hidden;
+}
+
+.board {
+  position: relative;
+}
+.lifter {
+  position: absolute;
+  margin-left: -75px;
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 20px #0008);
 }

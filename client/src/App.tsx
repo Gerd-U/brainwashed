@@ -2,6 +2,7 @@ import { Link, Route, Routes } from 'react-router';
 import HostApp from './host/HostApp';
 import PlayerApp from './player/PlayerApp';
 import JoinByCode from './player/JoinByCode';
+import ChibiGallery from './pages/ChibiGallery';
 
 function Home() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
       <Route path="/host" element={<HostApp />} />
       <Route path="/play" element={<JoinByCode />} />
       <Route path="/play/:code" element={<PlayerApp />} />
+      <Route path="/chibis" element={<ChibiGallery />} />
     </Routes>
   );
 }

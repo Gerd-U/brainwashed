@@ -8,7 +8,9 @@ import type { ClientToServerEvents, ServerToClientEvents, SocketData } from '@br
 import { getLanIp } from './net';
 import { RoomManager } from './rooms';
 
-const PORT = Number(process.env.PORT ?? 3001);
+// In dev (`--dev`) the API always lives on SERVER_PORT/3001 so a PORT meant for Vite does not clash.
+const DEV = process.argv.includes('--dev');
+const PORT = Number((DEV ? process.env.SERVER_PORT : process.env.PORT) ?? 3001);
 const HOST = '0.0.0.0';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const clientDist = path.resolve(here, '../../client/dist');

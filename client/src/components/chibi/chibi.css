@@ -1,0 +1,155 @@
+.chibi {
+  overflow: visible;
+  display: block;
+}
+
+.chibi-figure,
+.chibi-eyes,
+.chibi-heart,
+.chibi-cloud,
+.chibi-rain,
+.chibi-flame {
+  transform-box: fill-box;
+}
+
+.chibi-figure {
+  transform-origin: 50% 100%;
+}
+
+.chibi-ear {
+  transform-box: view-box;
+  transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+/* idle: breathe and blink */
+.chibi--idle .chibi-figure {
+  animation: chibi-breathe 3.2s ease-in-out infinite;
+}
+.chibi-eyes {
+  transform-origin: center;
+  animation: chibi-blink 4.2s infinite;
+}
+@keyframes chibi-breathe {
+  50% {
+    transform: translateY(-1.5%) scale(1.015, 1.02);
+  }
+}
+@keyframes chibi-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* turn: bounce holding the phone */
+.chibi--turn .chibi-figure {
+  animation: chibi-bounce 0.55s ease-in-out infinite alternate;
+}
+@keyframes chibi-bounce {
+  from {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
+  to {
+    transform: translateY(-6%) scale(0.98, 1.02);
+  }
+}
+
+/* happy: jump with hearts */
+.chibi--happy .chibi-figure {
+  animation: chibi-jump 0.9s cubic-bezier(0.3, 0.7, 0.4, 1) infinite;
+}
+@keyframes chibi-jump {
+  0% {
+    transform: translateY(0) scale(1.07, 0.93);
+  }
+  40% {
+    transform: translateY(-12%) scale(0.96, 1.04);
+  }
+  75% {
+    transform: translateY(0) scale(1.05, 0.95);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+.chibi-heart {
+  fill: #ff4f9a;
+  transform-origin: center;
+  animation: chibi-heart 1.6s ease-out infinite;
+}
+@keyframes chibi-heart {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(0) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.9);
+  }
+}
+
+/* sad: droopy ears and a grey cloud */
+.chibi--sad .chibi-figure {
+  animation: chibi-sulk 2.4s ease-in-out infinite;
+}
+.chibi--sad .chibi-ear--l {
+  transform: rotate(-38deg);
+}
+.chibi--sad .chibi-ear--r {
+  transform: rotate(38deg);
+}
+@keyframes chibi-sulk {
+  0%,
+  100% {
+    transform: translateY(2%) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(2%) rotate(1.5deg);
+  }
+}
+.chibi-cloud {
+  animation: chibi-cloud 3s ease-in-out infinite;
+}
+@keyframes chibi-cloud {
+  50% {
+    transform: translateX(6px);
+  }
+}
+.chibi-rain {
+  animation: chibi-rain 0.8s linear infinite;
+}
+@keyframes chibi-rain {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* trending flame */
+.chibi-flame {
+  transform-origin: 50% 100%;
+  animation: chibi-flame 0.5s ease-in-out infinite alternate;
+}
+@keyframes chibi-flame {
+  to {
+    transform: scale(1.12, 0.9) skewX(4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chibi * {
+    animation: none !important;
+  }
+}

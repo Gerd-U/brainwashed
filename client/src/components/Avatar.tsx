@@ -1,15 +1,27 @@
-import { ANIMAL_BY_ID, type AnimalId } from '@brainwashed/shared';
+import { ANIMAL_BY_ID, type AnimalId, type ChibiState } from '@brainwashed/shared';
+import Chibi from './chibi/Chibi';
 
-/** Temporary avatar: colored circle with the animal initial. */
-export default function Avatar({ animal, size = 64 }: { animal: AnimalId; size?: number }) {
+interface Props {
+  animal: AnimalId;
+  size?: number;
+  state?: ChibiState;
+  trending?: boolean;
+}
+
+/** Round avatar with the chibi head, like a profile picture. */
+export default function Avatar({ animal, size = 64, state = 'idle', trending }: Props) {
   const meta = ANIMAL_BY_ID[animal];
   return (
     <div
       className="avatar"
-      style={{ width: size, height: size, background: meta.color, fontSize: size * 0.4 }}
+      style={{
+        width: size,
+        height: size,
+        background: `radial-gradient(circle at 50% 35%, ${meta.ui}55, #1a1030 75%)`,
+      }}
       title={meta.name}
     >
-      {meta.name[0]}
+      <Chibi animal={animal} variant="head" size={size * 0.92} state={state} trending={trending} />
     </div>
   );
 }

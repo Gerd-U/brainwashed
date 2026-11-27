@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { PairResultPayload } from '@brainwashed/shared';
+import Chibi from '../components/chibi/Chibi';
 import { currentPlayerId } from '../lib/game';
 import { storage } from '../lib/storage';
 import { useGameState } from '../lib/useGameState';
@@ -51,6 +52,12 @@ export default function PlayerApp() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
           >
+            <Chibi
+              animal={me.animal}
+              state={result.match ? 'happy' : 'sad'}
+              size={200}
+              trending={result.trending}
+            />
             <h1>{result.match ? `Match! +${result.points}` : 'Nope'}</h1>
             {result.match && <p>{result.term}</p>}
           </motion.div>
