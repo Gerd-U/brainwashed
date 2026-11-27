@@ -190,9 +190,9 @@ export function addPlayer(
   state: GameData,
   input: { id: string; name: string; animal: AnimalId },
 ): Result<GameData> {
-  const name = input.name.trim().slice(0, 16);
+  const name = input.name.trim().slice(0, 15);
   if (state.phase === 'finished') return { ok: false, error: 'This game is over.' };
-  if (!name) return { ok: false, error: 'Write your name.' };
+  if (!name) return { ok: false, error: 'Write your nickname.' };
   if (!ANIMAL_IDS.includes(input.animal)) return { ok: false, error: 'Pick an animal.' };
   if (state.players.length >= MAX_PLAYERS) return { ok: false, error: 'The room is full.' };
   if (state.players.some((p) => p.animal === input.animal))

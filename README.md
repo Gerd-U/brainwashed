@@ -52,7 +52,7 @@ No hay un servidor propio: el sitio es estático (en **Vercel**) y la comunicaci
 - **El host es la autoridad.** La pestaña del proyector corre `HostEngine` ([`shared/net/engine.ts`](shared/net/engine.ts)), que usa las reglas en funciones puras de [`shared/game.ts`](shared/game.ts): guarda el estado completo, decide los turnos, maneja los temporizadores y valida las parejas.
 - **Los celulares solo reciben el estado público.** El texto de una carta no viaja hasta que se voltea, y la respuesta correcta de una pregunta no viaja hasta el resultado. Cada celular se identifica con un `playerId` y un `secret` que solo él conoce, así nadie puede jugar por otro.
 - **Supabase Realtime** lleva los mensajes (broadcast) y sabe quién está conectado (presence).
-- **Tabla `rooms`**: el host guarda ahí una copia del estado en cada cambio, para poder recargar la página sin perder la partida. La tabla está cerrada al público y solo se usa mediante funciones RPC que piden el token del host ([`supabase/migrations/0001_rooms.sql`](supabase/migrations/0001_rooms.sql)).
+- **Tabla `rooms`**: el host guarda ahí una copia del estado en cada cambio, para poder recargar la página sin perder la partida. Las salas con más de 24 horas se borran solas. La tabla está cerrada al público y solo se usa mediante funciones RPC que piden el token del host ([`supabase/migrations/0001_rooms.sql`](supabase/migrations/0001_rooms.sql)).
 - [`shared/net/link.ts`](shared/net/link.ts) expone la misma API que antes tenía Socket.io (`emit`, `on`, `off`), así la interfaz no depende del transporte.
 
 ## Stack
@@ -64,7 +64,7 @@ No hay un servidor propio: el sitio es estático (en **Vercel**) y la comunicaci
 ## Configurar Supabase (una sola vez)
 
 1. Creá un proyecto gratis en [supabase.com](https://supabase.com).
-2. En **SQL Editor**, pegá y ejecutá el contenido de [`supabase/migrations/0001_rooms.sql`](supabase/migrations/0001_rooms.sql).
+2. En **SQL Editor**, pegá y ejecutá, en orden, [`supabase/migrations/0001_rooms.sql`](supabase/migrations/0001_rooms.sql) y [`supabase/migrations/0002_auto_delete_rooms.sql`](supabase/migrations/0002_auto_delete_rooms.sql).
 3. En **Project Settings → API** copiá la **Project URL** y la **anon public key**.
 4. Creá un archivo `.env.local` en la raíz (copiando [`.env.example`](.env.example)):
 
@@ -174,3 +174,5 @@ Cuando algo de la especificación chocaba o no estaba definido, se eligió la op
 19. **Estilos**: CSS plano (`client/src/styles/global.css` y `components/chibi/chibi.css`) en lugar de CSS modules.
 20. **Sonidos** generados con Web Audio, sin archivos de audio.
 21. **Mazos propios**: se importan en el lobby (✎ Edit decks) con dos CSV o texto pegado de Google Sheets. Cada mazo necesita entre 3 y 5 rondas de 6 parejas y una pregunta después de cada ronda menos la última. Se guardan en el `localStorage` del navegador del host, así que hay que importarlos en la laptop del proyector. La opción "Rounds" queda limitada a las rondas que tenga el mazo (con un mazo de 4 rondas, "5" juega 4). Los títulos de ronda de un mazo importado son "Round 1", "Round 2"…
+22. **Borrado automático y privacidad**: las salas y su copia guardada se borran a las 24 horas (`0002_auto_delete_rooms.sql`). Si el proyecto de Supabase tiene `pg_cron`, una tarea corre cada hora; si no, la limpieza se ejecuta cada vez que se crea una sala. Supabase no guarda nada más: los mensajes de Realtime no se almacenan.
+23. **Nickname**: el campo para unirse se llama "Nickname" y acepta máximo 15 caracteres, para que los estudiantes no tengan que usar su nombre real.

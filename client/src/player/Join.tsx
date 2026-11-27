@@ -56,13 +56,13 @@ export default function Join({
       <p className="muted">
         Room <strong>{code}</strong>
       </p>
-      <label htmlFor="name">Your name</label>
+      <label htmlFor="name">Nickname</label>
       <input
         id="name"
         className="input"
         value={name}
-        maxLength={16}
-        placeholder="Type your name"
+        maxLength={15}
+        placeholder="Your nickname (max 15)"
         onChange={(e) => setName(e.target.value)}
       />
       <p className="label">Pick your animal</p>
