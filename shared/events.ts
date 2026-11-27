@@ -85,6 +85,7 @@ export interface ClientToServerEvents {
   'host:kick': (data: { playerId: string }) => void;
   'host:end': () => void;
   'question:answer': (data: { optionIndex: number }, ack: (res: Ack) => void) => void;
+  'reaction:send': (data: { emoji: string }, ack: (res: Ack) => void) => void;
   'round:next': () => void;
 }
 
@@ -105,4 +106,5 @@ export interface ServerToClientEvents {
   'question:result': (data: QuestionResultPayload) => void;
   'game:over': (data: { ranking: Player[] }) => void;
   'player:kicked': () => void;
+  reaction: (data: { id: string; playerId: string; emoji: string }) => void;
 }

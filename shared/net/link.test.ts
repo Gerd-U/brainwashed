@@ -144,6 +144,25 @@ describe('host + phones over a realtime channel', () => {
     expect(phones[1].view.state?.players).toHaveLength(1);
   });
 
+  it('reactions: only waiting players, at most one every 3 s', async () => {
+    const { host, phones } = await setup();
+    expect((await call(phones[0].link, 'reaction:send', { emoji: '🔥' })).ok).toBe(false); // lobby
+    host.emit('game:start');
+    await vi.advanceTimersByTimeAsync(3100);
+    const st = phones[0].view.state!;
+    const current = phones.find((p) => p.id === st.turnOrder[st.currentTurn])!;
+    const waiting = phones.find((p) => p !== current)!;
+    expect((await call(current.link, 'reaction:send', { emoji: '🔥' })).ok).toBe(false);
+    expect((await call(waiting.link, 'reaction:send', { emoji: '🔥' })).ok).toBe(true);
+    expect((await call(waiting.link, 'reaction:send', { emoji: '😂' })).ok).toBe(false);
+    expect((await call(waiting.link, 'reaction:send', { emoji: '🍕' })).ok).toBe(false);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect((await call(waiting.link, 'reaction:send', { emoji: '😂' })).ok).toBe(true);
+    host.emit('room:settings', { reactions: false });
+    await vi.advanceTimersByTimeAsync(3000);
+    expect((await call(waiting.link, 'reaction:send', { emoji: '😂' })).ok).toBe(false);
+  });
+
   it('answers with an error when no host is listening', async () => {
     const link = new GameLink(new MemoryBackend());
     const pending = call(link, 'room:peek', { code: 'ZZZZ' });

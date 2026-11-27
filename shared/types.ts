@@ -33,6 +33,8 @@ export interface Settings {
   totalRounds: 3 | 5;
   turnSeconds: 20 | 30;
   algorithm: boolean;
+  /** Waiting players can send emoji reactions to the projector. */
+  reactions: boolean;
 }
 
 export interface PublicQuestion {

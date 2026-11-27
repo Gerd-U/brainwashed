@@ -93,7 +93,12 @@ describe('lobby', () => {
       turnSeconds: 30,
       algorithm: true,
     });
-    expect(s.settings).toEqual({ totalRounds: 3, turnSeconds: 30, algorithm: true });
+    expect(s.settings).toEqual({
+      totalRounds: 3,
+      turnSeconds: 30,
+      algorithm: true,
+      reactions: true,
+    });
     expect(G.sanitizeSettings({ totalRounds: 4 as 3 }).totalRounds).toBe(5);
   });
 });

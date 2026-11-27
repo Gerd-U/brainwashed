@@ -92,7 +92,23 @@ export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
 const clone = <T>(v: T): T => structuredClone(v);
 
-export const DEFAULT_SETTINGS: Settings = { totalRounds: 5, turnSeconds: 20, algorithm: false };
+export const DEFAULT_SETTINGS: Settings = {
+  totalRounds: 5,
+  turnSeconds: 20,
+  algorithm: false,
+  reactions: true,
+};
+
+export const REACTIONS = ['😂', '😮', '🔥', '👏', '🧠'] as const;
+export const REACTION_COOLDOWN_MS = 3000;
+
+/** A waiting player may react: reactions on, game running and it is not their turn. */
+export function canReact(state: GameData, playerId: string): boolean {
+  if (!state.settings.reactions || !findPlayer(state, playerId)) return false;
+  if (state.phase === 'lobby' || state.phase === 'finished') return false;
+  const busy = state.phase === 'playing' || state.phase === 'revealing';
+  return !(busy && currentPlayerId(state) === playerId);
+}
 
 export function shuffle<T>(items: readonly T[], rng: Rng): T[] {
   const a = [...items];
@@ -138,6 +154,7 @@ export function sanitizeSettings(s: Partial<Settings>): Settings {
     totalRounds: s.totalRounds === 3 ? 3 : 5,
     turnSeconds: s.turnSeconds === 30 ? 30 : 20,
     algorithm: Boolean(s.algorithm),
+    reactions: s.reactions !== false,
   };
 }
 
@@ -157,9 +174,11 @@ export function setDeck(state: GameData, deck: Deck): GameData {
 }
 
 export function updateSettings(state: GameData, patch: Partial<Settings>): GameData {
-  if (state.phase !== 'lobby') return state;
   const s = clone(state);
-  s.settings = sanitizeSettings({ ...s.settings, ...patch });
+  // After the lobby only the reactions toggle can change (from the control panel).
+  const allowed = state.phase === 'lobby' ? patch : { reactions: patch.reactions };
+  if (allowed.reactions === undefined && state.phase !== 'lobby') return state;
+  s.settings = sanitizeSettings({ ...s.settings, ...allowed });
   return s;
 }
 

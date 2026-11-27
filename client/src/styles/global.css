@@ -1471,3 +1471,47 @@ button {
 .deck-preview .recap-round li {
   grid-template-columns: 1fr 1.6fr;
 }
+
+/* ---------- reactions ---------- */
+.reaction-bar {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+.reaction-btn {
+  flex: 1;
+  max-width: 68px;
+  aspect-ratio: 1;
+  font-size: 1.9rem;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  touch-action: manipulation;
+}
+.reaction-btn:active:not(:disabled) {
+  transform: scale(0.9);
+}
+.reaction-bar.cooling .reaction-btn {
+  opacity: 0.4;
+}
+.reactions {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  z-index: 25;
+  pointer-events: none;
+}
+.reaction-float {
+  position: absolute;
+  bottom: 10px;
+  display: grid;
+  justify-items: center;
+}
+.reaction-emoji {
+  font-size: 3.4rem;
+  line-height: 1;
+  filter: drop-shadow(0 6px 14px #0009);
+}

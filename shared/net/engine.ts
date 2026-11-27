@@ -39,6 +39,7 @@ export const PLAYER_REQUESTS = [
   'player:resume',
   'card:flip',
   'question:answer',
+  'reaction:send',
 ] as const;
 export type PlayerRequestName = (typeof PLAYER_REQUESTS)[number];
 export type HostRequestName = Exclude<
@@ -53,6 +54,8 @@ export class HostEngine {
   state: G.GameData;
   private secrets: Record<string, string>;
   private timer: ReturnType<typeof setTimeout> | null = null;
+  /** Last reaction time per player (rate limit, not persisted). */
+  private lastReaction = new Map<string, number>();
 
   constructor(
     private io: EngineIO,
@@ -268,6 +271,20 @@ export class HostEngine {
         // The reveal goes first so the host can start the lift animation before the sync.
         this.io.emit('card:revealed', { index, card: res.value.card, playerId: id });
         this.commit(res.value.state);
+        return { ok: true };
+      }
+      case 'reaction:send': {
+        const id = this.authorized(auth);
+        if (!id) return { ok: false, error: 'Not in this room.' };
+        const emoji = String(data?.emoji);
+        if (!(G.REACTIONS as readonly string[]).includes(emoji))
+          return { ok: false, error: 'Unknown reaction.' };
+        if (!G.canReact(this.state, id))
+          return { ok: false, error: 'Reactions are off right now.' };
+        const last = this.lastReaction.get(id) ?? 0;
+        if (now - last < G.REACTION_COOLDOWN_MS) return { ok: false, error: 'Slow down!' };
+        this.lastReaction.set(id, now);
+        this.io.emit('reaction', { id: uuid(), playerId: id, emoji });
         return { ok: true };
       }
       case 'question:answer': {

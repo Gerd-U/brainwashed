@@ -244,6 +244,7 @@ export class GameLink {
         return res;
       }
       case 'card:flip':
+      case 'reaction:send':
       case 'question:answer': {
         if (this.role !== 'player' || !this.channel) return { ok: false, error: 'Not in a room.' };
         return await this.request(name, data);

@@ -130,6 +130,17 @@ export default function Lobby({ state }: { state: GameState }) {
               Every 6 turns two hidden posts swap places
             </span>
           </div>
+          <div className="option">
+            <span>Reactions</span>
+            <button
+              className={`chip toggle ${settings.reactions ? 'on' : ''}`}
+              onClick={() => set({ reactions: !settings.reactions })}
+              aria-pressed={settings.reactions}
+            >
+              {settings.reactions ? 'On 😂' : 'Off'}
+            </button>
+            <span className="muted small option-help">Waiting players can send emoji</span>
+          </div>
         </div>
 
         <button

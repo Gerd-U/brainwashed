@@ -3,6 +3,7 @@ import type { GameState } from '@brainwashed/shared';
 import Chibi from '../components/chibi/Chibi';
 import Logo from '../components/Logo';
 import Toasts from '../components/Toasts';
+import Reactions from './Reactions';
 import { socket } from '../lib/socket';
 import { storage } from '../lib/storage';
 import { useGameState } from '../lib/useGameState';
@@ -27,6 +28,7 @@ function HostScreens({ state }: { state: GameState }) {
     <>
       {screen}
       {state.phase !== 'lobby' && <Toasts toasts={toasts} />}
+      {state.phase !== 'lobby' && <Reactions state={state} />}
     </>
   );
 }

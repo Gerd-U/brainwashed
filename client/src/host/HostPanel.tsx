@@ -74,6 +74,15 @@ export default function HostPanel({ state }: { state: GameState }) {
                 >
                   ⏭ Skip turn
                 </button>
+                <button
+                  className={`btn ${state.settings.reactions ? '' : 'btn-danger'}`}
+                  aria-pressed={state.settings.reactions}
+                  onClick={() =>
+                    socket.emit('room:settings', { reactions: !state.settings.reactions })
+                  }
+                >
+                  {state.settings.reactions ? '😂 Reactions: on' : '🚫 Reactions: off'}
+                </button>
               </div>
 
               <h3>Players</h3>
