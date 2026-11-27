@@ -260,6 +260,7 @@ describe('questions between rounds', () => {
     expect(gain('p0')).toBe(0);
     expect(result.counts).toEqual([1, 2, 0, 0]);
     expect(result.firstCorrectId).toBe('p2');
+    expect(state.questionStats[0].results).toEqual({ p2: 'correct', p0: 'wrong', p1: 'correct' });
   });
 
   it('rejects double answers, late answers and bad options', () => {

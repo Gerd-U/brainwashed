@@ -79,6 +79,8 @@ export interface RecapQuestion {
   prompt: string;
   correctPct: number;
   answered: number;
+  /** playerId -> result. Players missing here did not answer. */
+  results: Record<string, 'correct' | 'wrong'>;
 }
 
 export interface Recap {

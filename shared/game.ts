@@ -581,6 +581,9 @@ export function closeQuestion(
     prompt: q.prompt,
     answered,
     correctPct: answered ? Math.round((winners.length / answered) * 100) : 0,
+    results: Object.fromEntries(
+      Object.entries(q.answers).map(([id, a]) => [id, a === q.correctIndex ? 'correct' : 'wrong']),
+    ),
   });
   s.phase = 'questionResult';
   return {

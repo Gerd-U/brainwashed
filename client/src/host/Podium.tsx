@@ -7,6 +7,8 @@ import Logo from '../components/Logo';
 import { playerById, rankPlayers } from '../lib/game';
 import { safePlay, sounds } from '../lib/sound';
 import { storage } from '../lib/storage';
+import { downloadText } from '../lib/download';
+import { resultsCsv } from '../lib/results';
 
 const PLACES = [
   { label: '2nd', height: 220, order: 0, rank: 1 },
@@ -22,6 +24,9 @@ export default function Podium({ state }: { state: GameState }) {
   useEffect(() => {
     safePlay(sounds.fanfare);
   }, []);
+
+  const downloadResults = () =>
+    downloadText(`brainwashed-${state.code}-results.csv`, resultsCsv(state));
 
   const newRoom = () => {
     storage.setHost(null);
@@ -43,6 +48,9 @@ export default function Podium({ state }: { state: GameState }) {
             📋 Recap
           </button>
         </div>
+        <button className="btn btn-cyan" onClick={downloadResults}>
+          ⬇ Download results
+        </button>
         <button className="btn" onClick={newRoom}>
           New room
         </button>
