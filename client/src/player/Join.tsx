@@ -1,0 +1,89 @@
+import { useEffect, useState } from 'react';
+import { ANIMALS, type AnimalId, type RoomPeek } from '@brainwashed/shared';
+import Avatar from '../components/Avatar';
+import { socket } from '../lib/socket';
+
+export default function Join({ code, onJoined }: { code: string; onJoined: (id: string) => void }) {
+  const [room, setRoom] = useState<RoomPeek | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [name, setName] = useState('');
+  const [picked, setAnimal] = useState<AnimalId | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const peek = () =>
+      socket.emit('room:peek', { code }, (res) => {
+        if (res.ok) setRoom(res.room);
+        else setError(res.error);
+      });
+    peek();
+    const t = setInterval(peek, 3000);
+    return () => clearInterval(t);
+  }, [code]);
+
+  const taken = new Set(room?.takenAnimals ?? []);
+  const animal = picked && !taken.has(picked) ? picked : null;
+
+  const submit = () => {
+    if (!animal || !name.trim()) return;
+    setBusy(true);
+    socket.emit('player:join', { code, name, animal }, (res) => {
+      setBusy(false);
+      if (res.ok) onJoined(res.playerId);
+      else setError(res.error);
+    });
+  };
+
+  if (room && room.phase !== 'lobby') {
+    return (
+      <main className="player join">
+        <h1 className="brand">Brainfeed</h1>
+        <p>This game already started. Ask the host for a new room.</p>
+      </main>
+    );
+  }
+
+  return (
+    <main className="player join">
+      <h1 className="brand">Brainfeed</h1>
+      <p className="muted">
+        Room <strong>{code}</strong>
+      </p>
+      <label htmlFor="name">Your name</label>
+      <input
+        id="name"
+        className="input"
+        value={name}
+        maxLength={16}
+        placeholder="Type your name"
+        onChange={(e) => setName(e.target.value)}
+      />
+      <p className="label">Pick your animal</p>
+      <div className="animal-grid">
+        {ANIMALS.map((a) => {
+          const isTaken = taken.has(a.id);
+          return (
+            <button
+              key={a.id}
+              className={`animal-pick ${animal === a.id ? 'on' : ''} ${isTaken ? 'taken' : ''}`}
+              disabled={isTaken}
+              onClick={() => setAnimal(a.id)}
+              style={{ ['--ring' as string]: a.ui }}
+            >
+              <Avatar animal={a.id} size={56} />
+              <span className="small">{a.username}</span>
+            </button>
+          );
+        })}
+      </div>
+      {error && <p className="error">{error}</p>}
+      <button
+        className="btn btn-primary btn-wide"
+        disabled={!animal || !name.trim() || busy}
+        onClick={submit}
+      >
+        Join the feed
+      </button>
+    </main>
+  );
+}
