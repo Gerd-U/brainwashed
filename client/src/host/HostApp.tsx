@@ -6,9 +6,11 @@ import Toasts from '../components/Toasts';
 import { socket } from '../lib/socket';
 import { storage } from '../lib/storage';
 import { useGameState } from '../lib/useGameState';
+import { useHostSession } from '../lib/useSession';
 import HostGame from './Game';
 import HostQuestion from './HostQuestion';
 import Lobby from './Lobby';
+import Podium from './Podium';
 import { useNotifications } from './useNotifications';
 
 function HostScreens({ state }: { state: GameState }) {
@@ -17,13 +19,7 @@ function HostScreens({ state }: { state: GameState }) {
   if (state.phase === 'lobby') screen = <Lobby state={state} />;
   else if ((state.phase === 'question' || state.phase === 'questionResult') && state.question)
     screen = <HostQuestion state={state} />;
-  else if (state.phase === 'finished')
-    screen = (
-      <main className="host-start">
-        <Logo size="lg" />
-        <h1>Game over</h1>
-      </main>
-    );
+  else if (state.phase === 'finished') screen = <Podium state={state} />;
   else screen = <HostGame state={state} />;
   return (
     <>
@@ -35,6 +31,7 @@ function HostScreens({ state }: { state: GameState }) {
 
 export default function HostApp() {
   const state = useGameState();
+  const session = useHostSession();
   const [error, setError] = useState<string | null>(null);
 
   const create = () => {
@@ -44,6 +41,15 @@ export default function HostApp() {
       storage.setHost({ code: res.code, hostToken: res.hostToken });
     });
   };
+
+  if (!state && (session === 'resuming' || storage.getHost())) {
+    return (
+      <main className="host-start">
+        <Logo size="lg" />
+        <p className="tagline">Reconnecting to your room…</p>
+      </main>
+    );
+  }
 
   if (!state) {
     return (

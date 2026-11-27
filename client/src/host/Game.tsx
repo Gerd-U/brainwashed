@@ -3,15 +3,17 @@ import { AnimatePresence, motion } from 'framer-motion';
 import type { GameState } from '@brainwashed/shared';
 import Logo from '../components/Logo';
 import { currentPlayerId, pairsLeft, playerById } from '../lib/game';
-import { useNow } from '../lib/useNow';
+import { socket } from '../lib/socket';
+import { useClock } from '../lib/useNow';
 import { useSocketEvent } from '../lib/useSocketEvent';
 import Board from './Board';
 import FeaturedPost from './FeaturedPost';
+import HostPanel from './HostPanel';
 import TurnQueue from './TurnQueue';
 import { useLift } from './useLift';
 
 export default function HostGame({ state }: { state: GameState }) {
-  const now = useNow();
+  const now = useClock(state);
   const lift = useLift(state);
   const [swapped, setSwapped] = useState<number[]>([]);
   const current = playerById(state, currentPlayerId(state));
@@ -35,6 +37,7 @@ export default function HostGame({ state }: { state: GameState }) {
         </span>
         <span className="pill">{pairsLeft(state)}/6 left</span>
         {state.settings.algorithm && <span className="pill pill-algo">⚡ The Algorithm</span>}
+        <HostPanel state={state} />
       </header>
 
       <section className="board-area">
@@ -80,7 +83,27 @@ export default function HostGame({ state }: { state: GameState }) {
             </motion.h1>
           </motion.div>
         )}
-        {match && matcher && <FeaturedPost key="featured" match={match} player={matcher} />}
+        {match && matcher && !state.paused && (
+          <FeaturedPost key="featured" match={match} player={matcher} />
+        )}
+        {state.paused && (
+          <motion.div
+            key="paused"
+            className="overlay paused-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <h1>Paused</h1>
+            <p className="tagline">Take a break from the feed ☕</p>
+            <button
+              className="btn btn-primary btn-xl"
+              onClick={() => socket.emit('host:pause', { paused: false })}
+            >
+              ▶ Resume
+            </button>
+          </motion.div>
+        )}
       </AnimatePresence>
     </main>
   );

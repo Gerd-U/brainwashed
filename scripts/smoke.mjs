@@ -51,7 +51,7 @@ console.log('out-of-turn flip ignored:', state.flipped.length === 0);
 current.s.emit('card:flip', { index: 0 });
 current.s.emit('card:flip', { index: 0 }); // double tap: ignored
 current.s.emit('card:flip', { index: 1 });
-await wait(1600);
+await wait(2300);
 const result = events.find(([e]) => e === 'pair:result');
 console.log('pair result received:', Boolean(result), result?.[1].match ? 'match' : 'miss');
 await wait(3500);

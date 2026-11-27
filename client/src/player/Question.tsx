@@ -3,12 +3,12 @@ import type { GameState, Player } from '@brainwashed/shared';
 import Chibi from '../components/chibi/Chibi';
 import { OPTION_STYLES, shuffledOrder } from '../lib/options';
 import { socket } from '../lib/socket';
-import { secondsLeft, useNow } from '../lib/useNow';
+import { secondsLeft, useClock } from '../lib/useNow';
 
 /** Four big colored buttons. Options are shuffled per phone; locked after answering. */
 export default function Question({ state, me }: { state: GameState; me: Player }) {
   const q = state.question!;
-  const now = useNow();
+  const now = useClock(state);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<number | null>(null);
   const order = useMemo(

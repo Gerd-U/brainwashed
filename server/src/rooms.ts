@@ -78,6 +78,7 @@ export class RoomManager {
   }
 
   private nextDeadline(s: G.GameData): number | null {
+    if (s.pausedAt) return null;
     if (s.phase === 'playing') return s.turnEndsAt;
     if (s.phase === 'roundIntro' || s.phase === 'revealing') return s.phaseEndsAt;
     if (s.phase === 'question' && s.question && !s.question.closed) return s.question.endsAt;
@@ -251,6 +252,56 @@ export class RoomManager {
       this.commit(room, res.value.state);
     });
 
+    socket.on('player:resume', ({ code, playerId }, ack) => {
+      const room = this.findRoom(code);
+      if (!room) return ack({ ok: false, error: 'Room not found.' });
+      const res = G.resumePlayer(room.state, String(playerId));
+      if (!res.ok) return ack(res);
+      socket.data = { code: room.state.code, role: 'player', playerId: String(playerId) };
+      socket.join(room.state.code);
+      ack({ ok: true });
+      this.commit(room, res.value);
+    });
+
+    socket.on('host:pause', ({ paused }) => {
+      const room = this.hostRoom(socket);
+      if (room) this.commit(room, G.setPaused(room.state, Boolean(paused), Date.now()));
+    });
+
+    socket.on('host:skip', () => {
+      const room = this.hostRoom(socket);
+      if (!room || room.state.phase !== 'playing') return;
+      this.commit(room, G.skipTurn(room.state, Date.now(), rng));
+      this.turnChanged(room, 'skip');
+    });
+
+    socket.on('host:kick', ({ playerId }) => {
+      const room = this.hostRoom(socket);
+      if (!room) return;
+      const id = String(playerId);
+      const wasCurrent = G.currentPlayerId(room.state) === id;
+      const before = room.state.phase;
+      for (const sid of this.io.sockets.adapter.rooms.get(room.state.code) ?? []) {
+        const other = this.io.sockets.sockets.get(sid);
+        if (other?.data.playerId !== id) continue;
+        other.emit('player:kicked');
+        other.leave(room.state.code);
+        other.data = {};
+      }
+      this.commit(room, G.removePlayer(room.state, id, Date.now(), rng));
+      if (room.state.phase === 'finished' && before !== 'finished') this.gameOver(room);
+      else if (wasCurrent && room.state.phase === 'playing') this.turnChanged(room, 'left');
+      if (room.state.phase === 'question' && G.everyoneAnswered(room.state))
+        this.closeQuestion(room);
+    });
+
+    socket.on('host:end', () => {
+      const room = this.hostRoom(socket);
+      if (!room || room.state.phase === 'finished') return;
+      this.commit(room, G.finishGame(room.state));
+      this.gameOver(room);
+    });
+
     socket.on('question:answer', ({ optionIndex }, ack) => {
       const room = this.roomOf(socket);
       const { playerId } = socket.data;
@@ -292,7 +343,10 @@ export class RoomManager {
       const stillHere = [...(this.io.sockets.adapter.rooms.get(room.state.code) ?? [])].some(
         (id) => this.io.sockets.sockets.get(id)?.data.playerId === playerId,
       );
-      if (!stillHere) this.commit(room, G.setConnected(room.state, playerId, false, Date.now()));
+      if (stillHere) return;
+      this.commit(room, G.setConnected(room.state, playerId, false, Date.now()));
+      if (room.state.phase === 'question' && G.everyoneAnswered(room.state))
+        this.closeQuestion(room);
     });
   }
 }

@@ -315,6 +315,75 @@ describe('disconnections', () => {
   });
 });
 
+describe('host controls', () => {
+  it('pause freezes flips and moves deadlines forward on resume', () => {
+    const s0 = started();
+    const end = s0.turnEndsAt!;
+    const paused = G.setPaused(s0, true, NOW + 1000);
+    expect(G.flipCard(paused, G.currentPlayerId(paused)!, 0, NOW + 2000).ok).toBe(false);
+    expect(G.toPublic(paused, NOW).paused).toBe(true);
+    const resumed = G.setPaused(paused, false, NOW + 31_000);
+    expect(resumed.turnEndsAt).toBe(end + 30_000);
+    expect(G.flipCard(resumed, G.currentPlayerId(resumed)!, 0, NOW + 31_500).ok).toBe(true);
+  });
+
+  it('kicking the current player hands the turn to the next one', () => {
+    let s = started(3);
+    s = flip(s, 0);
+    const current = G.currentPlayerId(s)!;
+    const next = s.turnOrder[(s.currentTurn + 1) % 3];
+    s = G.removePlayer(s, current, NOW, seeded());
+    expect(s.players).toHaveLength(2);
+    expect(G.currentPlayerId(s)).toBe(next);
+    expect(s.flipped).toEqual([]);
+    expect(s.phase).toBe('playing');
+  });
+
+  it('kicking someone earlier in line keeps the same current player', () => {
+    let s = started(3);
+    s = G.advanceTurn(s, NOW, seeded());
+    const current = G.currentPlayerId(s)!;
+    s = G.removePlayer(s, s.turnOrder[0], NOW, seeded());
+    expect(G.currentPlayerId(s)).toBe(current);
+  });
+
+  it('skip turn moves on and resets the streak', () => {
+    const s0 = started(2);
+    const who = G.currentPlayerId(s0);
+    const s = G.skipTurn(s0, NOW, seeded());
+    expect(G.currentPlayerId(s)).not.toBe(who);
+  });
+});
+
+describe('reconnection', () => {
+  it('a returning player keeps likes and animal', () => {
+    let s = started(2);
+    const who = G.currentPlayerId(s)!;
+    s = G.finishReveal(playPair(s, pairIndices(s)).state, NOW, seeded()).state;
+    s = G.setConnected(s, who, false, NOW);
+    const r = G.resumePlayer(s, who);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const p = r.value.players.find((x) => x.id === who)!;
+    expect(p.connected).toBe(true);
+    expect(p.likes).toBe(200);
+    expect(G.resumePlayer(s, 'nobody').ok).toBe(false);
+  });
+});
+
+describe('recap', () => {
+  it('lists the pairs of the played rounds with who matched them', () => {
+    let s = started(2);
+    const who = G.currentPlayerId(s)!;
+    s = G.finishReveal(playPair(s, pairIndices(s)).state, NOW, seeded()).state;
+    s = G.finishGame(s);
+    const recap = G.toPublic(s, NOW).recap!;
+    expect(recap.rounds).toHaveLength(1);
+    expect(recap.rounds[0].pairs).toHaveLength(6);
+    expect(recap.rounds[0].pairs.filter((p) => p.matchedBy === who)).toHaveLength(1);
+  });
+});
+
 describe('ranking', () => {
   it('breaks ties by pairs, then by best streak', () => {
     const base = { name: '', animal: 'cat' as const, streak: 0, connected: true };

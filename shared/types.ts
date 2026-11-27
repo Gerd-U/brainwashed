@@ -105,6 +105,8 @@ export interface GameState {
   turnEndsAt: number | null;
   phaseEndsAt: number | null;
   paused: boolean;
+  /** Server time when the pause started: timers are frozen at this moment. */
+  pausedAt: number | null;
   reveal: RevealInfo | null;
   question?: PublicQuestion;
   lastMatch?: LastMatch;

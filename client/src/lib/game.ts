@@ -23,3 +23,10 @@ export function queue(s: GameState): Player[] {
 }
 
 export const pairsLeft = (s: GameState) => s.board.filter((c) => !c.matchedBy).length / 2;
+
+/** Same order as the server: likes, then pairs found, then best streak. */
+export function rankPlayers(players: Player[]): Player[] {
+  return [...players].sort(
+    (a, b) => b.likes - a.likes || b.pairsFound - a.pairsFound || b.bestStreak - a.bestStreak,
+  );
+}

@@ -3,10 +3,12 @@ import { useParams } from 'react-router';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { PairResultPayload } from '@brainwashed/shared';
 import Chibi from '../components/chibi/Chibi';
+import Logo from '../components/Logo';
 import { currentPlayerId } from '../lib/game';
-import { storage } from '../lib/storage';
-import { useGameState } from '../lib/useGameState';
+import { useConnected, useGameState } from '../lib/useGameState';
+import { usePlayerSession } from '../lib/useSession';
 import { useSocketEvent } from '../lib/useSocketEvent';
+import Final from './Final';
 import Join from './Join';
 import MyTurn from './MyTurn';
 import Question from './Question';
@@ -15,42 +17,68 @@ import Waiting from './Waiting';
 export default function PlayerApp() {
   const code = (useParams().code ?? '').toUpperCase();
   const state = useGameState();
-  const [playerId, setPlayerId] = useState<string | null>(() => storage.getPlayerId(code));
+  const connected = useConnected();
+  const { playerId, status, kicked, join } = usePlayerSession(code);
   const [result, setResult] = useState<PairResultPayload | null>(null);
 
   useSocketEvent('pair:result', (r) => {
     if (r.playerId !== playerId) return;
     setResult(r);
     navigator.vibrate?.(r.match ? [60, 40, 60] : 200);
-    setTimeout(() => setResult(null), 2600);
+    window.setTimeout(() => setResult(null), 2600);
   });
 
-  const me = state?.players.find((p) => p.id === playerId);
-  if (!playerId || !state || !me) {
+  if (kicked) {
     return (
-      <Join
-        code={code}
-        onJoined={(id) => {
-          storage.setPlayerId(code, id);
-          setPlayerId(id);
-        }}
-      />
+      <main className="player waiting">
+        <Logo size="md" />
+        <h2>You were removed from this room.</h2>
+        <a className="btn btn-primary" href={`/play/${code}`}>
+          Back
+        </a>
+      </main>
     );
   }
+
+  const me = state?.players.find((p) => p.id === playerId);
+  if (status === 'resuming' || (playerId && !state)) {
+    return (
+      <main className="player waiting">
+        <Logo size="md" />
+        <p className="status">Reconnecting to your feed…</p>
+      </main>
+    );
+  }
+  if (!playerId || !state || !me) return <Join code={code} onJoined={join} />;
 
   const myTurn =
     currentPlayerId(state) === me.id && (state.phase === 'playing' || state.phase === 'revealing');
 
+  let screen;
+  if (state.phase === 'finished') screen = <Final state={state} me={me} />;
+  else if ((state.phase === 'question' || state.phase === 'questionResult') && state.question)
+    screen = <Question key={state.question.index} state={state} me={me} />;
+  else if (myTurn) screen = <MyTurn state={state} me={me} />;
+  else screen = <Waiting state={state} me={me} />;
+
   return (
-    <div className={`player-shell ${myTurn ? 'lit' : ''}`}>
-      {(state.phase === 'question' || state.phase === 'questionResult') && state.question ? (
-        <Question key={state.question.index} state={state} me={me} />
-      ) : myTurn ? (
-        <MyTurn state={state} me={me} />
-      ) : (
-        <Waiting state={state} me={me} />
-      )}
+    <div className={`player-shell ${myTurn && !state.paused ? 'lit' : ''}`}>
+      {screen}
+      {!connected && <div className="offline-banner">Connection lost. Reconnecting…</div>}
       <AnimatePresence>
+        {state.paused && (
+          <motion.div
+            key="paused"
+            className="result-overlay paused"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <Chibi animal={me.animal} state="idle" size={150} />
+            <h1>Paused</h1>
+            <p className="muted">Eyes on the teacher 👀</p>
+          </motion.div>
+        )}
         {result && (
           <motion.div
             key="result"
@@ -66,7 +94,8 @@ export default function PlayerApp() {
               trending={result.trending}
             />
             <h1>{result.match ? `Match! +${result.points}` : 'Nope'}</h1>
-            {result.match && <p>{result.term}</p>}
+            {result.match && <p className="status">{result.term}</p>}
+            {result.trending && <p className="muted">You are trending 🔥</p>}
           </motion.div>
         )}
       </AnimatePresence>

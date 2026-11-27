@@ -12,6 +12,8 @@ import {
   type QuestionResultPayload,
   type Phase,
   type Player,
+  type Recap,
+  type RecapQuestion,
   type RevealInfo,
   type Settings,
 } from '@brainwashed/shared';
@@ -81,6 +83,11 @@ export interface GameData {
   /** Flips are rejected until this time (Algorithm swap animation). */
   lockedUntil: number | null;
   lastSwap: { a: number; b: number; turn: number } | null;
+  /** Set while the host has the game paused. */
+  pausedAt: number | null;
+  /** Who matched each pair, for the final recap. */
+  matchLog: { round: number; pairId: string; playerId: string }[];
+  questionStats: RecapQuestion[];
 }
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -122,6 +129,9 @@ export function createGame(
     question: null,
     lockedUntil: null,
     lastSwap: null,
+    pausedAt: null,
+    matchLog: [],
+    questionStats: [],
   };
 }
 
@@ -279,6 +289,7 @@ export function flipCard(
   now: number,
 ): Result<{ state: GameData; card: Card; complete: boolean }> {
   if (state.phase !== 'playing') return { ok: false, error: 'Wait for the cards to settle.' };
+  if (state.pausedAt) return { ok: false, error: 'The game is paused.' };
   if (state.lockedUntil && now < state.lockedUntil)
     return { ok: false, error: 'The Algorithm is moving the cards…' };
   if (currentPlayerId(state) !== playerId) return { ok: false, error: "It's not your turn." };
@@ -336,6 +347,7 @@ export function resolvePair(
     const points = pointsForStreak(p.streak);
     p.likes += points;
     cardA.matchedBy = playerId;
+    s.matchLog.push({ round: s.round, pairId: cardA.pairId, playerId });
     cardB.matchedBy = playerId;
     const term = cardA.side === 'term' ? cardA.text : cardB.text;
     const definition = cardA.side === 'term' ? cardB.text : cardA.text;
@@ -485,6 +497,7 @@ export function answerQuestion(
   if (state.phase !== 'question' || !q || q.closed)
     return { ok: false, error: 'There is no open question.' };
   if (!findPlayer(state, playerId)) return { ok: false, error: 'Unknown player.' };
+  if (state.pausedAt) return { ok: false, error: 'The game is paused.' };
   if (now > q.endsAt) return { ok: false, error: "Time's up!" };
   if (playerId in q.answers) return { ok: false, error: 'You already answered.' };
   if (!Number.isInteger(optionIndex) || optionIndex < 0 || optionIndex >= q.options.length)
@@ -519,6 +532,12 @@ export function closeQuestion(
     p.likes += POINTS.question + (id === firstCorrectId ? POINTS.firstCorrect : 0);
   }
   const counts = q.options.map((_, i) => Object.values(q.answers).filter((a) => a === i).length);
+  const answered = Object.keys(q.answers).length;
+  s.questionStats.push({
+    prompt: q.prompt,
+    answered,
+    correctPct: answered ? Math.round((winners.length / answered) * 100) : 0,
+  });
   s.phase = 'questionResult';
   return {
     state: s,
@@ -562,7 +581,83 @@ export function finishGame(state: GameData): GameData {
   s.reveal = null;
   s.turnEndsAt = null;
   s.phaseEndsAt = null;
+  s.pausedAt = null;
+  if (s.question) s.question.closed = true;
   return s;
+}
+
+const PAUSABLE: Phase[] = ['roundIntro', 'playing', 'revealing', 'question'];
+
+/** Pausing freezes every timer; resuming moves all deadlines forward by the paused time. */
+export function setPaused(state: GameData, paused: boolean, now: number): GameData {
+  if (paused === Boolean(state.pausedAt)) return state;
+  if (paused && !PAUSABLE.includes(state.phase)) return state;
+  const s = clone(state);
+  if (paused) {
+    s.pausedAt = now;
+    return s;
+  }
+  const delta = now - (s.pausedAt ?? now);
+  s.pausedAt = null;
+  if (s.turnEndsAt) s.turnEndsAt += delta;
+  if (s.phaseEndsAt) s.phaseEndsAt += delta;
+  if (s.lockedUntil) s.lockedUntil += delta;
+  if (s.question && !s.question.closed) s.question.endsAt += delta;
+  return s;
+}
+
+/** Host skips the current turn (the player loses the turn and the streak). */
+export function skipTurn(state: GameData, now: number, rng: Rng): GameData {
+  if (state.phase !== 'playing') return state;
+  return timeoutTurn(state, now, rng);
+}
+
+/** A player who comes back (same playerId from localStorage) keeps everything. */
+export function resumePlayer(state: GameData, playerId: string): Result<GameData> {
+  if (!findPlayer(state, playerId)) return { ok: false, error: 'Player not found.' };
+  return { ok: true, value: setConnected(state, playerId, true) };
+}
+
+/** Host removes a player. Their matched cards stay on the board. */
+export function removePlayer(state: GameData, playerId: string, now: number, rng: Rng): GameData {
+  if (!findPlayer(state, playerId)) return state;
+  let s = clone(state);
+  const wasCurrent = currentPlayerId(s) === playerId;
+  s.players = s.players.filter((p) => p.id !== playerId);
+  const t = s.turnOrder.indexOf(playerId);
+  if (t < 0) return s;
+  s.turnOrder.splice(t, 1);
+  if (s.turnOrder.length === 0) return s.phase === 'lobby' ? s : finishGame(s);
+  if (t < s.currentTurn) s.currentTurn -= 1;
+  s.currentTurn %= s.turnOrder.length;
+  if (wasCurrent && (s.phase === 'playing' || s.phase === 'revealing')) {
+    // The next player in line takes over with a fresh turn.
+    s.flipped = [];
+    s.reveal = null;
+    s.phaseEndsAt = null;
+    s.phase = 'playing';
+    s.turnEndsAt = turnDeadline(s, now);
+    if (pairsLeft(s) === 0) s = endRound(s, now, rng);
+  }
+  return s;
+}
+
+/** Final recap: every pair of the rounds played, who matched it, and how each poll went. */
+export function buildRecap(state: GameData): Recap {
+  const rounds = state.deck.rounds.slice(0, state.round).map((r, i) => {
+    const round = i + 1;
+    return {
+      round,
+      title: r.title,
+      pairs: r.pairs.map((pair, j) => ({
+        term: pair.term,
+        definition: pair.definition,
+        matchedBy: state.matchLog.find((m) => m.round === round && m.pairId === `r${round}p${j}`)
+          ?.playerId,
+      })),
+    };
+  });
+  return { rounds, questions: state.questionStats };
 }
 
 /* ---------- ranking ---------- */
@@ -619,10 +714,12 @@ export function toPublic(state: GameData, now: number): GameState {
     flipped: state.flipped,
     turnEndsAt: state.turnEndsAt,
     phaseEndsAt: state.phaseEndsAt,
-    paused: false,
+    paused: Boolean(state.pausedAt),
+    pausedAt: state.pausedAt,
     reveal: state.reveal,
     lastMatch: state.lastMatch ?? undefined,
     question: publicQuestion(state),
+    recap: state.phase === 'finished' ? buildRecap(state) : undefined,
     serverNow: now,
   };
 }

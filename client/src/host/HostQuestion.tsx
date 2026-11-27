@@ -4,14 +4,15 @@ import type { GameState } from '@brainwashed/shared';
 import Avatar from '../components/Avatar';
 import Chibi from '../components/chibi/Chibi';
 import { OPTION_STYLES } from '../lib/options';
+import HostPanel from './HostPanel';
 import { socket } from '../lib/socket';
 import { speak } from '../lib/speech';
-import { secondsLeft, useNow } from '../lib/useNow';
+import { secondsLeft, useClock } from '../lib/useNow';
 
 /** Question between rounds and its result, on the projector. */
 export default function HostQuestion({ state }: { state: GameState }) {
   const q = state.question!;
-  const now = useNow();
+  const now = useClock(state);
   const result = state.phase === 'questionResult';
   const counts = q.options.map(
     (_, i) => Object.values(q.answers ?? {}).filter((a) => a === i).length,
@@ -30,7 +31,14 @@ export default function HostQuestion({ state }: { state: GameState }) {
         <span className="pill">
           Poll · after round {state.round}/{state.totalRounds}
         </span>
-        {!result && <span className={`question-timer ${left <= 5 ? 'urgent' : ''}`}>{left}</span>}
+        <div className="question-head-right">
+          {!result && (
+            <span className={`question-timer ${left <= 5 && !state.paused ? 'urgent' : ''}`}>
+              {state.paused ? '❚❚' : left}
+            </span>
+          )}
+          <HostPanel state={state} />
+        </div>
       </header>
       <h1 className="question-prompt">{q.prompt}</h1>
 

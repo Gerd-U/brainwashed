@@ -2,11 +2,11 @@ import { useEffect } from 'react';
 import type { GameState, Player } from '@brainwashed/shared';
 import Chibi from '../components/chibi/Chibi';
 import { socket } from '../lib/socket';
-import { secondsLeft, useNow } from '../lib/useNow';
+import { secondsLeft, useClock } from '../lib/useNow';
 
 /** Mini 4x3 board: positions only, never the card text. */
 export default function MyTurn({ state, me }: { state: GameState; me: Player }) {
-  const now = useNow();
+  const now = useClock(state);
   const canFlip = state.phase === 'playing' && !state.paused;
 
   useEffect(() => {
