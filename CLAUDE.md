@@ -30,7 +30,7 @@ Host (projector, `/host`) shows the board; each phone (`/play/:code`) is a contr
 - `client/src/player/` phone screens
 - `client/src/components/` shared UI (cards, avatar, toasts, logo); `components/chibi/` the 10 SVG chibis
 - `client/src/lib/` connection (`socket.ts`), sessions/reconnect, storage, speech, sound, helpers
-- `client/src/styles/global.css` all styles (Brainfeed theme)
+- `client/src/styles/global.css` all styles (Brainfeed theme); `responsive.css` breakpoints for laptops, tablets, phones
 - `supabase/migrations/` SQL: rooms table + RPC (0001), 24 h auto-delete with optional pg_cron (0002)
 - `scripts/` bots
 

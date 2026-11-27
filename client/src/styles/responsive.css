@@ -1,0 +1,433 @@
+/* ============ Responsive layer ============
+   The base styles target a 1920x1080 projector and a ~400px phone.
+   This file scales them down to laptops/tablets and adapts small or landscape phones. */
+
+/* ---------- fluid type everywhere ---------- */
+.logo--lg {
+  font-size: clamp(2.2rem, 4.5vw, 4rem);
+}
+.room-code span {
+  font-size: clamp(2.2rem, 4.6vw, 4.2rem);
+}
+.qr svg {
+  width: clamp(200px, 26vw, 360px);
+  height: auto;
+  display: block;
+}
+.round-intro h1 {
+  font-size: clamp(2.6rem, 7vw, 7rem);
+  padding: 0 1rem;
+}
+.round-intro .round-number {
+  font-size: clamp(1.1rem, 2vw, 2rem);
+}
+.paused-overlay h1 {
+  font-size: clamp(3rem, 7vw, 7rem);
+}
+.question-prompt {
+  font-size: clamp(1.8rem, 3.6vw, 3.6rem);
+}
+.question-option {
+  font-size: clamp(1.1rem, 1.8vw, 1.8rem);
+}
+.follow-up h2 {
+  font-size: clamp(1.4rem, 2.4vw, 2.4rem);
+}
+.top-bar {
+  font-size: clamp(1rem, 1.3vw, 1.3rem);
+  flex-wrap: wrap;
+  row-gap: 0.4rem;
+}
+
+/* Card text follows the card size, not the screen. */
+.post-card {
+  container-type: size;
+}
+.post-text {
+  font-size: clamp(0.85rem, 10.5cqi, 1.95rem);
+}
+.post-text.long {
+  font-size: clamp(0.8rem, 8.2cqi, 1.3rem);
+}
+.post-number {
+  font-size: clamp(1.4rem, 15cqi, 3rem);
+}
+.post-header {
+  font-size: clamp(0.7rem, 5cqi, 0.95rem);
+}
+@container (max-height: 120px) {
+  .post-actions,
+  .post-logo {
+    display: none;
+  }
+}
+
+/* ---------- toasts, panel, editor never wider than the screen ---------- */
+.toast {
+  min-width: min(460px, 92vw);
+  max-width: 92vw;
+}
+.host-panel {
+  width: min(460px, 100vw);
+}
+.recap {
+  grid-template-columns: repeat(auto-fill, minmax(min(560px, 100%), 1fr));
+}
+
+/* ---------- laptops (1366x768, 1280x720) ---------- */
+@media (max-width: 1440px), (max-height: 820px) {
+  .lobby {
+    padding: 2rem 2.5rem;
+    gap: 2rem;
+  }
+  .board-area {
+    padding: 1rem 1.2rem 0.8rem 1.4rem;
+  }
+  .board {
+    gap: 0.8rem;
+  }
+  .queue-area {
+    padding: 1rem 1.4rem 0.8rem 0.4rem;
+  }
+  .queue-item.current {
+    padding: 0.7rem 0.9rem;
+  }
+  .queue-item.current strong {
+    font-size: 1.4rem;
+  }
+  .queue-seconds {
+    font-size: 1.5rem;
+  }
+  .featured-card {
+    min-height: 170px;
+    font-size: clamp(1.4rem, 2.4vw, 2.5rem);
+    padding: 1.2rem;
+  }
+  .featured-card.term {
+    font-size: clamp(1.6rem, 2.8vw, 3rem);
+  }
+  .host-question {
+    padding: 1.6rem 2.4rem;
+    gap: 1.2rem;
+  }
+  .question-timer {
+    width: 90px;
+    height: 90px;
+    font-size: 2.8rem;
+  }
+  .podium {
+    min-height: 480px;
+  }
+}
+
+/* Short screens (projectors at 1280x720 or laptops with browser bars) */
+@media (max-height: 760px) {
+  .queue-item:not(.current) .queue-avatar {
+    transform: scale(0.85);
+  }
+  .turn-queue {
+    gap: 0.25rem;
+  }
+  .featured-chibi {
+    display: none;
+  }
+  .lobby-players {
+    min-height: 0;
+  }
+  .lobby-players .chibi {
+    width: 80px;
+    height: auto;
+  }
+}
+
+/* ---------- tablets and narrow windows ---------- */
+@media (max-width: 1100px) {
+  .lobby {
+    grid-template-columns: 1fr;
+    padding: 1.5rem;
+  }
+  .lobby-players {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+  .option > span:first-child {
+    width: 7.5rem;
+  }
+
+  /* Board on top, stories queue as a horizontal strip at the bottom. */
+  .host-game {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    height: 100dvh;
+  }
+  .queue-area {
+    padding: 0.4rem 1rem 0.8rem;
+    overflow-x: auto;
+  }
+  .turn-queue {
+    flex-direction: row;
+    gap: 0.6rem;
+  }
+  .queue-item,
+  .queue-item.current {
+    flex-direction: column;
+    text-align: center;
+    padding: 0.4rem 0.6rem;
+    margin: 0;
+    min-width: 96px;
+    border-radius: 20px;
+  }
+  .queue-item .queue-avatar {
+    transform: none;
+  }
+  .queue-item.current .queue-avatar {
+    width: 72px !important;
+    height: 72px !important;
+  }
+  .queue-item.current .queue-avatar .avatar {
+    width: 64px !important;
+    height: 64px !important;
+  }
+  .queue-item.current .avatar svg {
+    width: 100%;
+    height: auto;
+  }
+  .queue-item.current .timer-ring {
+    width: 90px;
+    height: 90px;
+  }
+  .queue-info {
+    align-items: center;
+  }
+  .queue-item.current strong,
+  .queue-info strong {
+    font-size: 1rem;
+    max-width: 110px;
+  }
+  .queue-stats {
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 0.85rem;
+  }
+  .queue-seconds {
+    font-size: 1.1rem;
+  }
+
+  .featured-post {
+    padding: 1.2rem;
+  }
+  .featured-post footer {
+    flex-wrap: wrap;
+  }
+  .question-options {
+    gap: 0.8rem;
+  }
+  .question-result {
+    grid-template-columns: 1fr;
+  }
+  .podium-layout {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .podium {
+    min-height: 380px;
+  }
+  .final {
+    padding: 1rem 1.2rem 2rem;
+  }
+  .final-head {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .deck-columns {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .deck-list,
+  .deck-preview {
+    overflow: visible;
+  }
+  .deck-editor-overlay {
+    padding: 0.8rem;
+  }
+  .deck-editor {
+    max-height: calc(100dvh - 1.6rem);
+    overflow-y: auto;
+  }
+}
+
+/* ---------- phones (host screens opened on a phone, and player screens) ---------- */
+@media (max-width: 640px) {
+  .home-actions,
+  .featured-post footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .start-chibis .chibi {
+    width: 64px;
+    height: auto;
+  }
+  .btn-xl {
+    font-size: 1.2rem;
+    padding: 0.85rem 1.8rem;
+  }
+  .board {
+    gap: 0.45rem;
+  }
+  .board-area {
+    padding: 0.6rem;
+  }
+  .top-bar {
+    padding: 0.6rem 0.8rem;
+    gap: 0.6rem;
+  }
+  .top-round {
+    flex-basis: 100%;
+    order: 5;
+  }
+  .featured-pair {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .featured-equals {
+    display: none;
+  }
+  .featured-card {
+    min-height: 0;
+  }
+  .question-options {
+    grid-template-columns: 1fr;
+  }
+  .host-question {
+    padding: 1rem;
+  }
+  .podium-block span {
+    font-size: 1.6rem;
+  }
+  .podium-chibi {
+    font-size: 1rem;
+  }
+  .podium-chibi .chibi {
+    width: 90px;
+    height: auto;
+  }
+  .ranking {
+    font-size: 0.95rem;
+  }
+  .ranking-player .muted {
+    display: none;
+  }
+  .recap-round li {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+  .toasts {
+    top: auto;
+    bottom: 0.8rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  /* player */
+  .player {
+    padding: max(0.9rem, env(safe-area-inset-top)) 0.9rem max(1.4rem, env(safe-area-inset-bottom));
+  }
+  .waiting .chibi {
+    width: 150px;
+    height: auto;
+  }
+}
+
+/* Very small phones (iPhone SE, 320-360px) */
+@media (max-width: 360px) {
+  .animal-grid {
+    gap: 0.4rem;
+  }
+  .animal-pick {
+    font-size: 0.78rem;
+  }
+  .mini-board {
+    gap: 0.4rem;
+  }
+  .mini-card {
+    font-size: 1.3rem;
+    border-radius: 12px;
+  }
+  .my-turn-head h2 {
+    font-size: 1.1rem;
+  }
+  .turn-timer {
+    font-size: 1.7rem;
+  }
+  .answer-btn {
+    min-height: 68px;
+    font-size: 1rem;
+  }
+  .reaction-btn {
+    font-size: 1.5rem;
+  }
+  .final-stats strong {
+    font-size: 1.25rem;
+  }
+}
+
+/* Phones in landscape: keep the whole board on screen */
+@media (max-height: 500px) and (orientation: landscape) {
+  .my-turn {
+    max-width: 760px;
+  }
+  /* Same 4x3 layout as the projector, sized to fit the short screen. */
+  .mini-board {
+    width: min(100%, calc((100dvh - 96px) / 0.6));
+    margin: 0 auto;
+  }
+  .my-turn {
+    padding-top: 0.5rem;
+    gap: 0.4rem;
+  }
+  .my-turn > p.muted {
+    display: none;
+  }
+  .my-turn-head .chibi {
+    width: 48px;
+    height: auto;
+  }
+  .mini-card {
+    aspect-ratio: 4 / 3;
+  }
+  .answer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .answer-btn {
+    min-height: 56px;
+  }
+  .waiting .chibi,
+  .question-result-phone .chibi,
+  .final-phone .chibi {
+    width: 90px;
+    height: auto;
+  }
+  .result-overlay .chibi {
+    width: 120px;
+    height: auto;
+  }
+}
+
+/* Player on a tablet: a bit larger and centered */
+@media (min-width: 700px) and (min-height: 700px) {
+  .player {
+    max-width: 600px;
+    padding-top: 2rem;
+  }
+  .mini-card {
+    font-size: 2rem;
+  }
+}
+
+/* Podium labels stay readable on light blocks (e.g. the white panda). */
+.podium-block span {
+  margin-top: 0.8rem;
+  padding: 0.1rem 0.9rem;
+  border-radius: 16px;
+  background: #0b0616b8;
+  text-shadow: none;
+}
