@@ -5,6 +5,7 @@ import {
   type ClientToServerEvents,
   type ServerToClientEvents,
   type SocketData,
+  type TurnReason,
 } from '@brainwashed/shared';
 import * as G from './game';
 
@@ -15,34 +16,119 @@ interface Room {
   state: G.GameData;
   hostToken: string;
   lastActivity: number;
+  timer: NodeJS.Timeout | null;
 }
 
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I/O to avoid confusion
+const rng: G.Rng = Math.random;
 
+/**
+ * Holds every room, owns the timers and talks to the sockets.
+ * All the rules live in game.ts; this file only wires them to the network.
+ */
 export class RoomManager {
   private rooms = new Map<string, Room>();
 
   constructor(private io: IO) {
-    // Clean up abandoned rooms every 10 minutes.
     setInterval(() => this.cleanup(), 10 * 60_000).unref();
   }
 
   private newCode(): string {
     for (;;) {
-      const bytes = randomBytes(4);
-      const code = Array.from(bytes, (b) => LETTERS[b % LETTERS.length]).join('');
+      const code = Array.from(randomBytes(4), (b) => LETTERS[b % LETTERS.length]).join('');
       if (!this.rooms.has(code)) return code;
     }
   }
 
   private cleanup() {
     const limit = Date.now() - 3 * 60 * 60_000;
-    for (const [code, room] of this.rooms) if (room.lastActivity < limit) this.rooms.delete(code);
+    for (const [code, room] of this.rooms) {
+      if (room.lastActivity < limit) {
+        if (room.timer) clearTimeout(room.timer);
+        this.rooms.delete(code);
+      }
+    }
+  }
+
+  /* ---------- helpers ---------- */
+
+  private emit(room: Room) {
+    return this.io.to(room.state.code);
   }
 
   private sync(room: Room) {
     room.lastActivity = Date.now();
-    this.io.to(room.state.code).emit('state:sync', G.toPublic(room.state, Date.now()));
+    this.emit(room).emit('state:sync', G.toPublic(room.state, Date.now()));
+  }
+
+  /** Replace the state, broadcast it and re-arm the timer. */
+  private commit(room: Room, state: G.GameData) {
+    room.state = state;
+    this.sync(room);
+    this.schedule(room);
+  }
+
+  private turnChanged(room: Room, reason: TurnReason) {
+    this.emit(room).emit('turn:changed', { playerId: G.currentPlayerId(room.state), reason });
+  }
+
+  private nextDeadline(s: G.GameData): number | null {
+    if (s.phase === 'playing') return s.turnEndsAt;
+    if (s.phase === 'roundIntro' || s.phase === 'revealing') return s.phaseEndsAt;
+    return null;
+  }
+
+  private schedule(room: Room) {
+    if (room.timer) clearTimeout(room.timer);
+    room.timer = null;
+    const deadline = this.nextDeadline(room.state);
+    if (deadline === null) return;
+    room.timer = setTimeout(() => this.tick(room), Math.max(0, deadline - Date.now()) + 15);
+  }
+
+  /** Runs whenever a deadline is reached. */
+  private tick(room: Room) {
+    room.timer = null;
+    const now = Date.now();
+    const s = room.state;
+    const deadline = this.nextDeadline(s);
+    if (deadline === null) return;
+    if (now < deadline) return this.schedule(room);
+
+    switch (s.phase) {
+      case 'roundIntro': {
+        this.commit(room, G.beginPlay(s, now));
+        this.emit(room).emit('round:start', { round: s.round, title: G.roundTitle(s) });
+        this.turnChanged(room, 'round');
+        break;
+      }
+      case 'playing': {
+        this.commit(room, G.timeoutTurn(s, now, rng));
+        this.turnChanged(room, 'timeout');
+        break;
+      }
+      case 'revealing': {
+        if (s.reveal?.stage === 'pending') {
+          const res = G.resolvePair(s, now);
+          if (!res) return;
+          this.commit(room, res.state);
+          this.emit(room).emit('pair:result', res.result);
+        } else {
+          this.afterReveal(room, G.finishReveal(s, now, rng));
+        }
+        break;
+      }
+    }
+  }
+
+  private afterReveal(room: Room, { state, outcome }: ReturnType<typeof G.finishReveal>) {
+    this.commit(room, state);
+    if (outcome === 'nextTurn') this.turnChanged(room, 'miss');
+    if (outcome === 'gameOver') this.gameOver(room);
+  }
+
+  private gameOver(room: Room) {
+    this.emit(room).emit('game:over', { ranking: G.rankPlayers(room.state.players) });
   }
 
   private roomOf(socket: Sock): Room | undefined {
@@ -53,6 +139,12 @@ export class RoomManager {
     return socket.data.role === 'host' ? this.roomOf(socket) : undefined;
   }
 
+  private findRoom(code: unknown): Room | undefined {
+    return this.rooms.get(String(code ?? '').toUpperCase());
+  }
+
+  /* ---------- socket handlers ---------- */
+
   attach(socket: Sock) {
     socket.on('room:create', (settings, ack) => {
       const code = this.newCode();
@@ -60,6 +152,7 @@ export class RoomManager {
         state: G.createGame(code, settings ?? {}),
         hostToken: randomUUID(),
         lastActivity: Date.now(),
+        timer: null,
       };
       this.rooms.set(code, room);
       socket.data = { code, role: 'host' };
@@ -69,7 +162,7 @@ export class RoomManager {
     });
 
     socket.on('host:resume', ({ code, hostToken }, ack) => {
-      const room = this.rooms.get(String(code).toUpperCase());
+      const room = this.findRoom(code);
       if (!room || room.hostToken !== hostToken)
         return ack({ ok: false, error: 'Room not found.' });
       socket.data = { code: room.state.code, role: 'host' };
@@ -80,13 +173,11 @@ export class RoomManager {
 
     socket.on('room:settings', (patch) => {
       const room = this.hostRoom(socket);
-      if (!room) return;
-      room.state = G.updateSettings(room.state, patch ?? {});
-      this.sync(room);
+      if (room) this.commit(room, G.updateSettings(room.state, patch ?? {}));
     });
 
     socket.on('room:peek', ({ code }, ack) => {
-      const room = this.rooms.get(String(code ?? '').toUpperCase());
+      const room = this.findRoom(code);
       if (!room) return ack({ ok: false, error: 'Room not found. Check the code.' });
       ack({
         ok: true,
@@ -101,24 +192,47 @@ export class RoomManager {
     });
 
     socket.on('player:join', ({ code, name, animal }, ack) => {
-      const room = this.rooms.get(String(code ?? '').toUpperCase());
+      const room = this.findRoom(code);
       if (!room) return ack({ ok: false, error: 'Room not found. Check the code.' });
       const playerId = randomUUID();
       const res = G.addPlayer(room.state, { id: playerId, name: String(name ?? ''), animal });
       if (!res.ok) return ack(res);
-      room.state = res.value;
       socket.data = { code: room.state.code, role: 'player', playerId };
       socket.join(room.state.code);
       ack({ ok: true, playerId });
-      this.sync(room);
+      this.commit(room, res.value);
+    });
+
+    socket.on('game:start', () => {
+      const room = this.hostRoom(socket);
+      if (!room) return;
+      const res = G.startGame(room.state, Date.now(), rng);
+      if (res.ok) this.commit(room, res.value);
+    });
+
+    socket.on('card:flip', ({ index }) => {
+      const room = this.roomOf(socket);
+      const { playerId } = socket.data;
+      if (!room || !playerId) return;
+      const res = G.flipCard(room.state, playerId, Number(index), Date.now());
+      if (!res.ok) return; // double taps, out-of-turn flips, flips during animations: ignored
+      this.commit(room, res.value.state);
+      this.emit(room).emit('card:revealed', {
+        index: Number(index),
+        card: res.value.card,
+        playerId,
+      });
     });
 
     socket.on('disconnect', () => {
       const room = this.roomOf(socket);
       const { playerId } = socket.data;
       if (!room || !playerId) return;
-      room.state = G.setConnected(room.state, playerId, false);
-      this.sync(room);
+      // Another tab of the same player may still be connected.
+      const stillHere = [...(this.io.sockets.adapter.rooms.get(room.state.code) ?? [])].some(
+        (id) => this.io.sockets.sockets.get(id)?.data.playerId === playerId,
+      );
+      if (!stillHere) this.commit(room, G.setConnected(room.state, playerId, false, Date.now()));
     });
   }
 }

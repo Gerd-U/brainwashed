@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { socket } from '../lib/socket';
 import { storage } from '../lib/storage';
 import { useGameState } from '../lib/useGameState';
+import HostGame from './Game';
 import Lobby from './Lobby';
 
 export default function HostApp() {
@@ -30,9 +31,12 @@ export default function HostApp() {
   }
 
   if (state.phase === 'lobby') return <Lobby state={state} />;
-  return (
-    <main className="host-start">
-      <p>Game in progress…</p>
-    </main>
-  );
+  if (state.phase === 'finished') {
+    return (
+      <main className="host-start">
+        <h1 className="brand">Game over</h1>
+      </main>
+    );
+  }
+  return <HostGame state={state} />;
 }

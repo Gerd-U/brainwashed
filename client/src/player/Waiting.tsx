@@ -1,15 +1,32 @@
 import { ANIMAL_BY_ID, type GameState, type Player } from '@brainwashed/shared';
 import Avatar from '../components/Avatar';
+import { playerById, turnsUntil } from '../lib/game';
 
 export default function Waiting({ state, me }: { state: GameState; me: Player }) {
+  const n = turnsUntil(state, me.id);
+  const last = state.lastMatch;
+  const lastBy = playerById(state, last?.playerId);
+
+  let status = '';
+  if (state.phase === 'lobby') status = "You're in! Waiting for the host to start…";
+  else if (state.phase === 'roundIntro') status = `Round ${state.round}: ${state.roundTitle}`;
+  else if (n === 0) status = 'Watch the screen!';
+  else if (n === 1) status = "You're up next!";
+  else if (n > 1) status = `You're up in ${n} turns`;
+
   return (
     <main className="player waiting">
       <Avatar animal={me.animal} size={160} />
       <h2>{me.name}</h2>
       <p className="muted">{ANIMAL_BY_ID[me.animal].username}</p>
       <p className="likes">♥ {me.likes} likes</p>
-      {state.phase === 'lobby' && (
-        <p className="muted">You're in! Waiting for the host to start…</p>
+      <p className="status">{status}</p>
+      {last && lastBy && (
+        <div className="last-match">
+          <span className="muted small">Last match by {lastBy.name}</span>
+          <strong>{last.term}</strong>
+          <span>{last.definition}</span>
+        </div>
       )}
     </main>
   );
