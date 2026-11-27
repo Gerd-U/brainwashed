@@ -15,9 +15,11 @@ export interface Lift {
 interface Props {
   state: GameState;
   lift?: Lift | null;
+  /** Positions just moved by The Algorithm (highlighted for a moment). */
+  swapped?: number[];
 }
 
-export default function Board({ state, lift }: Props) {
+export default function Board({ state, lift, swapped = [] }: Props) {
   const col = lift ? lift.index % 4 : 0;
   const row = lift ? Math.floor(lift.index / 4) : 0;
 
@@ -32,6 +34,7 @@ export default function Board({ state, lift }: Props) {
             card={hidden ? { id: card.id } : card}
             index={i}
             lifted={lift?.index === i}
+            glow={swapped.includes(i)}
             matchedColor={owner ? ANIMAL_BY_ID[owner.animal].ui : undefined}
           />
         );

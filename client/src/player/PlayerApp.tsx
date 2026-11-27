@@ -9,6 +9,7 @@ import { useGameState } from '../lib/useGameState';
 import { useSocketEvent } from '../lib/useSocketEvent';
 import Join from './Join';
 import MyTurn from './MyTurn';
+import Question from './Question';
 import Waiting from './Waiting';
 
 export default function PlayerApp() {
@@ -42,7 +43,13 @@ export default function PlayerApp() {
 
   return (
     <div className={`player-shell ${myTurn ? 'lit' : ''}`}>
-      {myTurn ? <MyTurn state={state} me={me} /> : <Waiting state={state} me={me} />}
+      {(state.phase === 'question' || state.phase === 'questionResult') && state.question ? (
+        <Question key={state.question.index} state={state} me={me} />
+      ) : myTurn ? (
+        <MyTurn state={state} me={me} />
+      ) : (
+        <Waiting state={state} me={me} />
+      )}
       <AnimatePresence>
         {result && (
           <motion.div

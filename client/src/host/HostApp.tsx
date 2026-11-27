@@ -1,9 +1,37 @@
 import { useState } from 'react';
+import type { GameState } from '@brainwashed/shared';
+import Chibi from '../components/chibi/Chibi';
+import Logo from '../components/Logo';
+import Toasts from '../components/Toasts';
 import { socket } from '../lib/socket';
 import { storage } from '../lib/storage';
 import { useGameState } from '../lib/useGameState';
 import HostGame from './Game';
+import HostQuestion from './HostQuestion';
 import Lobby from './Lobby';
+import { useNotifications } from './useNotifications';
+
+function HostScreens({ state }: { state: GameState }) {
+  const toasts = useNotifications(state);
+  let screen;
+  if (state.phase === 'lobby') screen = <Lobby state={state} />;
+  else if ((state.phase === 'question' || state.phase === 'questionResult') && state.question)
+    screen = <HostQuestion state={state} />;
+  else if (state.phase === 'finished')
+    screen = (
+      <main className="host-start">
+        <Logo size="lg" />
+        <h1>Game over</h1>
+      </main>
+    );
+  else screen = <HostGame state={state} />;
+  return (
+    <>
+      {screen}
+      {state.phase !== 'lobby' && <Toasts toasts={toasts} />}
+    </>
+  );
+}
 
 export default function HostApp() {
   const state = useGameState();
@@ -20,8 +48,13 @@ export default function HostApp() {
   if (!state) {
     return (
       <main className="host-start">
-        <h1 className="brand">Brainfeed</h1>
-        <p className="muted">Social Media Brainwash · memory game</p>
+        <Logo size="lg" />
+        <p className="tagline">Social Media Brainwash · a memory game for English class</p>
+        <div className="start-chibis">
+          {(['panda', 'fox', 'owl', 'capybara', 'cat'] as const).map((a, i) => (
+            <Chibi key={a} animal={a} size={110} state={i === 2 ? 'happy' : 'idle'} />
+          ))}
+        </div>
         <button className="btn btn-primary btn-xl" onClick={create}>
           Create room
         </button>
@@ -30,13 +63,5 @@ export default function HostApp() {
     );
   }
 
-  if (state.phase === 'lobby') return <Lobby state={state} />;
-  if (state.phase === 'finished') {
-    return (
-      <main className="host-start">
-        <h1 className="brand">Game over</h1>
-      </main>
-    );
-  }
-  return <HostGame state={state} />;
+  return <HostScreens state={state} />;
 }

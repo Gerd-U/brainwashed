@@ -1,6 +1,7 @@
+import Logo from '../components/Logo';
 import { useEffect, useState } from 'react';
 import { ANIMALS, type AnimalId, type RoomPeek } from '@brainwashed/shared';
-import Avatar from '../components/Avatar';
+import Chibi from '../components/chibi/Chibi';
 import { socket } from '../lib/socket';
 
 export default function Join({ code, onJoined }: { code: string; onJoined: (id: string) => void }) {
@@ -37,7 +38,7 @@ export default function Join({ code, onJoined }: { code: string; onJoined: (id: 
   if (room && room.phase !== 'lobby') {
     return (
       <main className="player join">
-        <h1 className="brand">Brainfeed</h1>
+        <Logo size="md" />
         <p>This game already started. Ask the host for a new room.</p>
       </main>
     );
@@ -45,7 +46,7 @@ export default function Join({ code, onJoined }: { code: string; onJoined: (id: 
 
   return (
     <main className="player join">
-      <h1 className="brand">Brainfeed</h1>
+      <Logo size="md" />
       <p className="muted">
         Room <strong>{code}</strong>
       </p>
@@ -70,7 +71,7 @@ export default function Join({ code, onJoined }: { code: string; onJoined: (id: 
               onClick={() => setAnimal(a.id)}
               style={{ ['--ring' as string]: a.ui }}
             >
-              <Avatar animal={a.id} size={56} />
+              <Chibi animal={a.id} variant="head" size={58} />
               <span className="small">{a.username}</span>
             </button>
           );

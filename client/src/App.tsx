@@ -1,3 +1,4 @@
+import Logo from './components/Logo';
 import { Link, Route, Routes } from 'react-router';
 import HostApp from './host/HostApp';
 import PlayerApp from './player/PlayerApp';
@@ -7,7 +8,7 @@ import ChibiGallery from './pages/ChibiGallery';
 function Home() {
   return (
     <main className="home">
-      <h1 className="brand">Brainfeed</h1>
+      <Logo size="md" />
       <p className="muted">A memory game about social media. Don't get brainwashed.</p>
       <div className="home-actions">
         <Link className="btn btn-primary" to="/host">

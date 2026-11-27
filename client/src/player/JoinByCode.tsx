@@ -1,3 +1,4 @@
+import Logo from '../components/Logo';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -6,7 +7,7 @@ export default function JoinByCode() {
   const navigate = useNavigate();
   return (
     <main className="player join">
-      <h1 className="brand">Brainfeed</h1>
+      <Logo size="md" />
       <form
         className="stack"
         onSubmit={(e) => {

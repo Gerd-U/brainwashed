@@ -8,6 +8,8 @@ import {
   type GameState,
   type LastMatch,
   type PairResultPayload,
+  type PublicQuestion,
+  type QuestionResultPayload,
   type Phase,
   type Player,
   type RevealInfo,
@@ -27,6 +29,29 @@ export const FLIP_SETTLE_MS = 1700;
 export const MISS_SHOW_MS = 3000;
 export const MATCH_SHOW_MS = 6000;
 export const DISCONNECTED_GRACE_MS = 10_000;
+export const QUESTION_MS = 20_000;
+export const ALGORITHM_EVERY = 6;
+/** Flips are blocked while the Algorithm slowly swaps two cards. */
+export const SWAP_LOCK_MS = 2200;
+
+export const POINTS = {
+  question: 150,
+  firstCorrect: 50,
+  pronunciation: 100,
+} as const;
+
+export interface InternalQuestion {
+  index: number;
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  followUp: string;
+  endsAt: number;
+  answers: Record<string, number>;
+  /** Player ids in the order they answered. */
+  answerOrder: string[];
+  closed: boolean;
+}
 
 export interface InternalCard {
   id: string;
@@ -52,6 +77,10 @@ export interface GameData {
   reveal: RevealInfo | null;
   lastMatch: LastMatch | null;
   turnsTaken: number;
+  question: InternalQuestion | null;
+  /** Flips are rejected until this time (Algorithm swap animation). */
+  lockedUntil: number | null;
+  lastSwap: { a: number; b: number; turn: number } | null;
 }
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -90,6 +119,9 @@ export function createGame(
     reveal: null,
     lastMatch: null,
     turnsTaken: 0,
+    question: null,
+    lockedUntil: null,
+    lastSwap: null,
   };
 }
 
@@ -247,6 +279,8 @@ export function flipCard(
   now: number,
 ): Result<{ state: GameData; card: Card; complete: boolean }> {
   if (state.phase !== 'playing') return { ok: false, error: 'Wait for the cards to settle.' };
+  if (state.lockedUntil && now < state.lockedUntil)
+    return { ok: false, error: 'The Algorithm is moving the cards…' };
   if (currentPlayerId(state) !== playerId) return { ok: false, error: "It's not your turn." };
   if (!Number.isInteger(index) || index < 0 || index >= state.board.length)
     return { ok: false, error: 'That card does not exist.' };
@@ -368,8 +402,8 @@ export function finishReveal(
 }
 
 /** Moves to the next player in line. Face-up cards go back down. */
-export function advanceTurn(state: GameData, now: number, _rng: Rng): GameData {
-  const s = clone(state);
+export function advanceTurn(state: GameData, now: number, rng: Rng): GameData {
+  let s = clone(state);
   s.flipped = [];
   s.reveal = null;
   s.phaseEndsAt = null;
@@ -377,6 +411,27 @@ export function advanceTurn(state: GameData, now: number, _rng: Rng): GameData {
   if (s.turnOrder.length) s.currentTurn = (s.currentTurn + 1) % s.turnOrder.length;
   s.phase = 'playing';
   s.turnEndsAt = turnDeadline(s, now);
+  if (s.settings.algorithm && s.turnsTaken % ALGORITHM_EVERY === 0) {
+    s = algorithmSwap(s, now, rng);
+  }
+  return s;
+}
+
+/**
+ * "The Algorithm": swaps two face-down cards. The new turn gets the lock time added
+ * so nobody loses seconds while the cards travel.
+ */
+export function algorithmSwap(state: GameData, now: number, rng: Rng): GameData {
+  const down = state.board.flatMap((c, i) =>
+    !c.matchedBy && !state.flipped.includes(i) ? [i] : [],
+  );
+  if (down.length < 2) return state;
+  const s = clone(state);
+  const [a, b] = shuffle(down, rng);
+  [s.board[a], s.board[b]] = [s.board[b], s.board[a]];
+  s.lastSwap = { a, b, turn: s.turnsTaken };
+  s.lockedUntil = now + SWAP_LOCK_MS;
+  if (s.turnEndsAt) s.turnEndsAt += SWAP_LOCK_MS;
   return s;
 }
 
@@ -389,9 +444,115 @@ export function timeoutTurn(state: GameData, now: number, rng: Rng): GameData {
   return advanceTurn(s, now, rng);
 }
 
-export function endRound(state: GameData, now: number, rng: Rng): GameData {
+/** After the last pair: a question between rounds, or the end of the game. */
+export function endRound(state: GameData, now: number, _rng: Rng): GameData {
   if (state.round >= state.settings.totalRounds) return finishGame(state);
-  return startRound(state, state.round + 1, now, rng, true);
+  return startQuestion(state, now);
+}
+
+/* ---------- questions between rounds ---------- */
+
+export function startQuestion(state: GameData, now: number): GameData {
+  const s = clone(state);
+  const index = s.round - 1;
+  const q = s.deck.questions[index];
+  s.flipped = [];
+  s.reveal = null;
+  s.turnEndsAt = null;
+  s.phaseEndsAt = null;
+  s.phase = 'question';
+  s.question = {
+    index,
+    prompt: q.prompt,
+    options: [...q.options],
+    correctIndex: q.correctIndex,
+    followUp: q.followUp,
+    endsAt: now + QUESTION_MS,
+    answers: {},
+    answerOrder: [],
+    closed: false,
+  };
+  return s;
+}
+
+export function answerQuestion(
+  state: GameData,
+  playerId: string,
+  optionIndex: number,
+  now: number,
+): Result<GameData> {
+  const q = state.question;
+  if (state.phase !== 'question' || !q || q.closed)
+    return { ok: false, error: 'There is no open question.' };
+  if (!findPlayer(state, playerId)) return { ok: false, error: 'Unknown player.' };
+  if (now > q.endsAt) return { ok: false, error: "Time's up!" };
+  if (playerId in q.answers) return { ok: false, error: 'You already answered.' };
+  if (!Number.isInteger(optionIndex) || optionIndex < 0 || optionIndex >= q.options.length)
+    return { ok: false, error: 'Invalid option.' };
+  const s = clone(state);
+  s.question!.answers[playerId] = optionIndex;
+  s.question!.answerOrder.push(playerId);
+  return { ok: true, value: s };
+}
+
+/** True when every connected player already answered. */
+export function everyoneAnswered(state: GameData): boolean {
+  const q = state.question;
+  if (!q) return false;
+  const online = state.players.filter((p) => p.connected);
+  return online.length > 0 && online.every((p) => p.id in q.answers);
+}
+
+/** Scores the question: +150 if correct, +50 more for the first correct answer. */
+export function closeQuestion(
+  state: GameData,
+): { state: GameData; result: QuestionResultPayload } | null {
+  if (state.phase !== 'question' || !state.question) return null;
+  const s = clone(state);
+  const q = s.question!;
+  q.closed = true;
+  const winners = q.answerOrder.filter((id) => q.answers[id] === q.correctIndex);
+  const firstCorrectId = winners[0];
+  for (const id of winners) {
+    const p = findPlayer(s, id);
+    if (!p) continue;
+    p.likes += POINTS.question + (id === firstCorrectId ? POINTS.firstCorrect : 0);
+  }
+  const counts = q.options.map((_, i) => Object.values(q.answers).filter((a) => a === i).length);
+  s.phase = 'questionResult';
+  return {
+    state: s,
+    result: { counts, correctIndex: q.correctIndex, winners, firstCorrectId, followUp: q.followUp },
+  };
+}
+
+/** Host pressed "Next round". */
+export function nextRound(state: GameData, now: number, rng: Rng): GameData {
+  if (state.phase !== 'questionResult') return state;
+  const s = startRound(state, state.round + 1, now, rng, true);
+  s.question = null;
+  return s;
+}
+
+/* ---------- host actions ---------- */
+
+/** +100 likes for saying the last pair out loud, once per match. */
+export function awardPronunciation(state: GameData, playerId: string): Result<GameData> {
+  const m = state.lastMatch;
+  if (!m || m.playerId !== playerId) return { ok: false, error: 'Nothing to award.' };
+  if (m.pronunciationAwarded) return { ok: false, error: 'Already awarded.' };
+  const s = clone(state);
+  const p = findPlayer(s, playerId);
+  if (!p) return { ok: false, error: 'Unknown player.' };
+  p.likes += POINTS.pronunciation;
+  s.lastMatch!.pronunciationAwarded = true;
+  return { ok: true, value: s };
+}
+
+/** Host skips the featured post and moves on. */
+export function skipReveal(state: GameData, now: number, rng: Rng) {
+  if (state.phase !== 'revealing' || state.reveal?.stage !== 'shown') return null;
+  return finishReveal(state, now, rng);
 }
 
 export function finishGame(state: GameData): GameData {
@@ -414,6 +575,28 @@ export function rankPlayers(players: Player[]): Player[] {
 }
 
 /* ---------- public view ---------- */
+
+/** The correct answer and the choices stay hidden until the question closes. */
+function publicQuestion(state: GameData): PublicQuestion | undefined {
+  const q = state.question;
+  if (!q) return undefined;
+  const base: PublicQuestion = {
+    index: q.index,
+    prompt: q.prompt,
+    options: q.options,
+    endsAt: q.endsAt,
+    answeredIds: [...q.answerOrder],
+  };
+  if (!q.closed) return base;
+  const winners = q.answerOrder.filter((id) => q.answers[id] === q.correctIndex);
+  return {
+    ...base,
+    followUp: q.followUp,
+    answers: q.answers,
+    correctIndex: q.correctIndex,
+    firstCorrectId: winners[0],
+  };
+}
 
 export function toPublic(state: GameData, now: number): GameState {
   const board: Card[] = state.board.map((c, i) => {
@@ -439,6 +622,7 @@ export function toPublic(state: GameData, now: number): GameState {
     paused: false,
     reveal: state.reveal,
     lastMatch: state.lastMatch ?? undefined,
+    question: publicQuestion(state),
     serverNow: now,
   };
 }

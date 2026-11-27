@@ -1,6 +1,8 @@
 import { QRCodeSVG } from 'qrcode.react';
-import { ANIMAL_BY_ID, type GameState, type Settings } from '@brainwashed/shared';
-import Avatar from '../components/Avatar';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ANIMAL_BY_ID, MAX_PLAYERS, type GameState, type Settings } from '@brainwashed/shared';
+import Chibi from '../components/chibi/Chibi';
+import Logo from '../components/Logo';
 import { useJoinUrl } from '../lib/joinUrl';
 import { socket } from '../lib/socket';
 
@@ -12,26 +14,44 @@ export default function Lobby({ state }: { state: GameState }) {
   return (
     <main className="lobby">
       <section className="lobby-join">
-        <h1 className="brand">Brainfeed</h1>
-        <p className="muted">Scan to join the feed</p>
-        <div className="qr">{url && <QRCodeSVG value={url} size={320} marginSize={2} />}</div>
-        <div className="room-code">{state.code}</div>
-        {url && <p className="muted small">{url}</p>}
+        <Logo size="lg" />
+        <p className="tagline">Scan to join the feed</p>
+        <div className="qr">{url && <QRCodeSVG value={url} size={360} marginSize={2} />}</div>
+        <div className="room-code" aria-label="Room code">
+          {state.code.split('').map((ch, i) => (
+            <span key={i}>{ch}</span>
+          ))}
+        </div>
+        {url && <p className="muted join-url">{url}</p>}
       </section>
+
       <section className="lobby-side">
-        <h2>
-          Followers <span className="muted">{state.players.length}/10</span>
+        <h2 className="lobby-title">
+          New followers{' '}
+          <span className="pill">
+            {state.players.length}/{MAX_PLAYERS}
+          </span>
         </h2>
         <ul className="lobby-players">
-          {state.players.map((p) => (
-            <li key={p.id} className={p.connected ? '' : 'offline'}>
-              <Avatar animal={p.animal} size={72} />
-              <strong>{p.name}</strong>
-              <span className="muted small">{ANIMAL_BY_ID[p.animal].username}</span>
-            </li>
-          ))}
-          {state.players.length === 0 && <li className="muted">Waiting for players…</li>}
+          <AnimatePresence>
+            {state.players.map((p) => (
+              <motion.li
+                key={p.id}
+                className={p.connected ? '' : 'offline'}
+                initial={{ y: 80, opacity: 0, scale: 0.5 }}
+                animate={{ y: 0, opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.5 }}
+                transition={{ type: 'spring', stiffness: 220, damping: 14 }}
+              >
+                <Chibi animal={p.animal} size={104} state="happy" />
+                <strong>{p.name}</strong>
+                <span className="muted small">{ANIMAL_BY_ID[p.animal].username}</span>
+              </motion.li>
+            ))}
+          </AnimatePresence>
         </ul>
+        {state.players.length === 0 && <p className="muted empty">Waiting for players…</p>}
+
         <div className="lobby-options">
           <div className="option">
             <span>Rounds</span>
@@ -60,13 +80,18 @@ export default function Lobby({ state }: { state: GameState }) {
           <div className="option">
             <span>The Algorithm</span>
             <button
-              className={`chip ${settings.algorithm ? 'on' : ''}`}
+              className={`chip toggle ${settings.algorithm ? 'on' : ''}`}
               onClick={() => set({ algorithm: !settings.algorithm })}
+              aria-pressed={settings.algorithm}
             >
-              {settings.algorithm ? 'On' : 'Off'}
+              {settings.algorithm ? 'On ⚡' : 'Off'}
             </button>
+            <span className="muted small option-help">
+              Every 6 turns two hidden posts swap places
+            </span>
           </div>
         </div>
+
         <button
           className="btn btn-primary btn-xl"
           disabled={state.players.length === 0}

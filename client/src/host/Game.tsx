@@ -1,35 +1,56 @@
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ANIMAL_BY_ID, type GameState } from '@brainwashed/shared';
+import type { GameState } from '@brainwashed/shared';
+import Logo from '../components/Logo';
 import { currentPlayerId, pairsLeft, playerById } from '../lib/game';
-import { secondsLeft, useNow } from '../lib/useNow';
+import { useNow } from '../lib/useNow';
+import { useSocketEvent } from '../lib/useSocketEvent';
 import Board from './Board';
+import FeaturedPost from './FeaturedPost';
 import TurnQueue from './TurnQueue';
 import { useLift } from './useLift';
 
 export default function HostGame({ state }: { state: GameState }) {
   const now = useNow();
   const lift = useLift(state);
+  const [swapped, setSwapped] = useState<number[]>([]);
   const current = playerById(state, currentPlayerId(state));
   const match = state.reveal?.stage === 'shown' && state.reveal.match ? state.lastMatch : undefined;
   const matcher = playerById(state, match?.playerId);
 
+  useSocketEvent('algorithm:swap', ({ a, b }) => {
+    setSwapped([a, b]);
+    window.setTimeout(() => setSwapped([]), 2600);
+  });
+
   return (
     <main className="host-game">
       <header className="top-bar">
-        <span className="top-code">{state.code}</span>
-        <span>
+        <Logo size="sm" />
+        <span className="top-code">
+          Room <strong>{state.code}</strong>
+        </span>
+        <span className="top-round">
           Round {state.round}/{state.totalRounds} · {state.roundTitle}
         </span>
-        <span>{pairsLeft(state)}/6 left</span>
+        <span className="pill">{pairsLeft(state)}/6 left</span>
+        {state.settings.algorithm && <span className="pill pill-algo">⚡ The Algorithm</span>}
       </header>
+
       <section className="board-area">
-        <Board state={state} lift={lift} />
-        {current && state.phase === 'playing' && (
-          <p className="turn-hint">
-            {current.name}&apos;s turn · {secondsLeft(state.turnEndsAt, now)}s
-          </p>
-        )}
+        <Board state={state} lift={lift} swapped={swapped} />
+        <p className="turn-hint">
+          {current && state.phase === 'playing' && (
+            <>
+              <strong>{current.name}</strong>, pick two posts on your phone
+            </>
+          )}
+          {state.phase === 'revealing' &&
+            state.reveal?.stage === 'shown' &&
+            !state.reveal.match && <>Not a match… the cards will flip back</>}
+        </p>
       </section>
+
       <aside className="queue-area">
         <TurnQueue state={state} now={now} />
       </aside>
@@ -43,31 +64,23 @@ export default function HostGame({ state }: { state: GameState }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <motion.h1 initial={{ scale: 0.6 }} animate={{ scale: 1 }}>
-              Round {state.round}: {state.roundTitle}
+            <motion.span
+              className="round-number"
+              initial={{ y: -40, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+            >
+              Round {state.round}
+            </motion.span>
+            <motion.h1
+              initial={{ scale: 0.6, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 140, damping: 12, delay: 0.15 }}
+            >
+              {state.roundTitle}
             </motion.h1>
           </motion.div>
         )}
-        {match && matcher && (
-          <motion.div
-            key="featured"
-            className="overlay featured"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <div
-              className="featured-pair"
-              style={{ ['--owner' as string]: ANIMAL_BY_ID[matcher.animal].ui }}
-            >
-              <div className="featured-card">{match.term}</div>
-              <div className="featured-card">{match.definition}</div>
-            </div>
-            <p className="featured-caption">
-              {matcher.name} found a match! +{match.points} likes
-            </p>
-          </motion.div>
-        )}
+        {match && matcher && <FeaturedPost key="featured" match={match} player={matcher} />}
       </AnimatePresence>
     </main>
   );

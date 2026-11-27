@@ -199,8 +199,11 @@ describe('rounds', () => {
   it('next round starts with the next player and resets streaks', () => {
     const s0 = started(3);
     const last = G.currentPlayerId(s0)!;
-    const { state: s, outcome } = clearRound(s0);
+    const { state: afterRound, outcome } = clearRound(s0);
     expect(outcome).toBe('roundEnd');
+    expect(afterRound.phase).toBe('question');
+    const closed = G.closeQuestion(afterRound)!.state;
+    const s = G.nextRound(closed, NOW, seeded());
     expect(s.round).toBe(2);
     expect(s.phase).toBe('roundIntro');
     const idx = s.turnOrder.indexOf(last);
@@ -214,6 +217,93 @@ describe('rounds', () => {
     const { state, outcome } = clearRound(last);
     expect(outcome).toBe('gameOver');
     expect(state.phase).toBe('finished');
+  });
+});
+
+describe('questions between rounds', () => {
+  function atQuestion(n = 3) {
+    return clearRound(started(n)).state;
+  }
+
+  it('hides the correct answer until the result', () => {
+    const s = atQuestion();
+    const pub = G.toPublic(s, NOW);
+    expect(pub.question?.prompt).toContain('notifications');
+    expect(pub.question?.correctIndex).toBeUndefined();
+    expect(pub.question?.answers).toBeUndefined();
+    const closed = G.closeQuestion(s)!.state;
+    expect(G.toPublic(closed, NOW).question?.correctIndex).toBe(1);
+  });
+
+  it('gives +150 to correct answers and +50 to the first one', () => {
+    let s = atQuestion();
+    const before = Object.fromEntries(s.players.map((p) => [p.id, p.likes]));
+    for (const [id, opt] of [
+      ['p2', 1],
+      ['p0', 0],
+      ['p1', 1],
+    ] as const) {
+      const r = G.answerQuestion(s, id, opt, NOW + 1000);
+      if (!r.ok) throw new Error(r.error);
+      s = r.value;
+    }
+    expect(G.everyoneAnswered(s)).toBe(true);
+    const { state, result } = G.closeQuestion(s)!;
+    const gain = (id: string) => state.players.find((p) => p.id === id)!.likes - before[id];
+    expect(gain('p2')).toBe(200);
+    expect(gain('p1')).toBe(150);
+    expect(gain('p0')).toBe(0);
+    expect(result.counts).toEqual([1, 2, 0, 0]);
+    expect(result.firstCorrectId).toBe('p2');
+  });
+
+  it('rejects double answers, late answers and bad options', () => {
+    let s = atQuestion();
+    s = (G.answerQuestion(s, 'p0', 1, NOW) as { ok: true; value: G.GameData }).value;
+    expect(G.answerQuestion(s, 'p0', 2, NOW).ok).toBe(false);
+    expect(G.answerQuestion(s, 'p1', 7, NOW).ok).toBe(false);
+    expect(G.answerQuestion(s, 'p1', 1, NOW + G.QUESTION_MS + 1).ok).toBe(false);
+  });
+});
+
+describe('host actions', () => {
+  it('awards pronunciation once to the last matcher', () => {
+    const s0 = started();
+    const who = G.currentPlayerId(s0)!;
+    const s = playPair(s0, pairIndices(s0)).state;
+    const r = G.awardPronunciation(s, who);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.players.find((p) => p.id === who)!.likes).toBe(300);
+    expect(G.awardPronunciation(r.value, who).ok).toBe(false);
+    expect(G.awardPronunciation(s, s.turnOrder[1]).ok).toBe(false);
+  });
+});
+
+describe('The Algorithm', () => {
+  it('swaps two face-down cards every 6 turns and locks flips briefly', () => {
+    let s = started(2, { algorithm: true });
+    const before = s.board.map((c) => c.id);
+    for (let i = 0; i < 6; i++) s = G.timeoutTurn(s, NOW, seeded(i + 1));
+    expect(s.turnsTaken).toBe(6);
+    expect(s.lastSwap).not.toBeNull();
+    const { a, b } = s.lastSwap!;
+    expect(s.board[a].id).toBe(before[b]);
+    expect(s.board[b].id).toBe(before[a]);
+    expect(G.flipCard(s, G.currentPlayerId(s)!, 0, NOW + 100).ok).toBe(false);
+    expect(G.flipCard(s, G.currentPlayerId(s)!, 0, NOW + G.SWAP_LOCK_MS + 1).ok).toBe(true);
+  });
+
+  it('never moves matched cards and is off by default', () => {
+    let s = started(2);
+    for (let i = 0; i < 6; i++) s = G.timeoutTurn(s, NOW, seeded());
+    expect(s.lastSwap).toBeNull();
+    let t = started(2, { algorithm: true });
+    t = G.finishReveal(playPair(t, pairIndices(t)).state, NOW, seeded()).state;
+    const matched = t.board.flatMap((c, i) => (c.matchedBy ? [i] : []));
+    t = G.algorithmSwap(t, NOW, seeded(7));
+    expect(matched).not.toContain(t.lastSwap!.a);
+    expect(matched).not.toContain(t.lastSwap!.b);
   });
 });
 

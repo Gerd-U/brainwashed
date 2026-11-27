@@ -7,10 +7,11 @@ interface Props {
   index: number;
   matchedColor?: string;
   lifted?: boolean;
+  glow?: boolean;
 }
 
 /** A board card shaped like a social media post. */
-export default function PostCard({ card, index, matchedColor, lifted }: Props) {
+export default function PostCard({ card, index, matchedColor, lifted, glow }: Props) {
   const faceUp = Boolean(card.text);
   // Keep the last text so it does not vanish while the card turns back over.
   const last = useRef<Card>(card);
@@ -20,7 +21,7 @@ export default function PostCard({ card, index, matchedColor, lifted }: Props) {
   return (
     <motion.div
       layout
-      className={`post-card ${card.matchedBy ? 'matched' : ''}`}
+      className={`post-card ${card.matchedBy ? 'matched' : ''} ${glow ? 'glow' : ''} ${faceUp ? 'up' : ''}`}
       style={{ ['--owner' as string]: matchedColor ?? 'transparent' }}
       animate={{ y: lifted ? -18 : 0, scale: lifted ? 1.06 : 1 }}
       transition={{ layout: { duration: 1.8, ease: 'easeInOut' }, default: { duration: 0.35 } }}

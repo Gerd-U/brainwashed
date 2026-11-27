@@ -63,9 +63,14 @@ export class RoomManager {
 
   /** Replace the state, broadcast it and re-arm the timer. */
   private commit(room: Room, state: G.GameData) {
+    const prevSwap = room.state.lastSwap;
     room.state = state;
     this.sync(room);
     this.schedule(room);
+    const swap = state.lastSwap;
+    if (swap && swap !== prevSwap && swap.turn !== prevSwap?.turn) {
+      this.emit(room).emit('algorithm:swap', { a: swap.a, b: swap.b });
+    }
   }
 
   private turnChanged(room: Room, reason: TurnReason) {
@@ -75,6 +80,7 @@ export class RoomManager {
   private nextDeadline(s: G.GameData): number | null {
     if (s.phase === 'playing') return s.turnEndsAt;
     if (s.phase === 'roundIntro' || s.phase === 'revealing') return s.phaseEndsAt;
+    if (s.phase === 'question' && s.question && !s.question.closed) return s.question.endsAt;
     return null;
   }
 
@@ -118,13 +124,33 @@ export class RoomManager {
         }
         break;
       }
+      case 'question': {
+        this.closeQuestion(room);
+        break;
+      }
     }
+  }
+
+  private closeQuestion(room: Room) {
+    const res = G.closeQuestion(room.state);
+    if (!res) return;
+    this.commit(room, res.state);
+    this.emit(room).emit('question:result', res.result);
   }
 
   private afterReveal(room: Room, { state, outcome }: ReturnType<typeof G.finishReveal>) {
     this.commit(room, state);
     if (outcome === 'nextTurn') this.turnChanged(room, 'miss');
     if (outcome === 'gameOver') this.gameOver(room);
+    if (outcome === 'roundEnd' && state.question) {
+      const q = state.question;
+      this.emit(room).emit('question:show', {
+        index: q.index,
+        prompt: q.prompt,
+        options: q.options,
+        endsAt: q.endsAt,
+      });
+    }
   }
 
   private gameOver(room: Room) {
@@ -223,6 +249,39 @@ export class RoomManager {
         playerId,
       });
       this.commit(room, res.value.state);
+    });
+
+    socket.on('question:answer', ({ optionIndex }, ack) => {
+      const room = this.roomOf(socket);
+      const { playerId } = socket.data;
+      if (!room || !playerId) return ack?.({ ok: false, error: 'Not in a room.' });
+      const res = G.answerQuestion(room.state, playerId, Number(optionIndex), Date.now());
+      if (!res.ok) return ack?.(res);
+      ack?.({ ok: true });
+      this.commit(room, res.value);
+      if (G.everyoneAnswered(room.state)) this.closeQuestion(room);
+    });
+
+    socket.on('round:next', () => {
+      const room = this.hostRoom(socket);
+      if (!room || room.state.phase !== 'questionResult') return;
+      this.commit(room, G.nextRound(room.state, Date.now(), rng));
+    });
+
+    socket.on('host:award', ({ playerId }) => {
+      const room = this.hostRoom(socket);
+      if (!room) return;
+      const res = G.awardPronunciation(room.state, String(playerId));
+      if (!res.ok) return;
+      this.commit(room, res.value);
+      this.emit(room).emit('host:award', { playerId, points: G.POINTS.pronunciation });
+    });
+
+    socket.on('host:continue', () => {
+      const room = this.hostRoom(socket);
+      if (!room) return;
+      const res = G.skipReveal(room.state, Date.now(), rng);
+      if (res) this.afterReveal(room, res);
     });
 
     socket.on('disconnect', () => {
