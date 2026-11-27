@@ -1,36 +1,44 @@
 import { useEffect, useState } from 'react';
+import { HOST_OFFLINE } from '@brainwashed/shared';
 import { socket } from './socket';
-import { storage } from './storage';
+import { storage, type PlayerCredentials } from './storage';
 
 /**
  * Keeps a player attached to their room: on every (re)connection it sends player:resume
- * with the playerId saved in localStorage, so a reload keeps the animal and the likes.
+ * with the id and secret saved in localStorage, so a reload keeps the animal and the likes.
  */
 export function usePlayerSession(code: string) {
-  const [playerId, setPlayerId] = useState<string | null>(() => storage.getPlayerId(code));
+  const [creds, setCreds] = useState<PlayerCredentials | null>(() => storage.getPlayer(code));
   const [status, setStatus] = useState<'resuming' | 'ready'>(() =>
-    storage.getPlayerId(code) ? 'resuming' : 'ready',
+    storage.getPlayer(code) ? 'resuming' : 'ready',
   );
+  const [error, setError] = useState<string | null>(null);
   const [kicked, setKicked] = useState(false);
 
   useEffect(() => {
     const resume = () => {
-      const id = storage.getPlayerId(code);
-      if (!id) return setStatus('ready');
-      socket.emit('player:resume', { code, playerId: id }, (res) => {
-        if (!res.ok) {
-          storage.setPlayerId(code, null);
-          setPlayerId(null);
+      const saved = storage.getPlayer(code);
+      if (!saved) return setStatus('ready');
+      socket.emit('player:resume', { code, ...saved }, (res) => {
+        if (res.ok) setError(null);
+        else if (res.error === HOST_OFFLINE) {
+          // Keep the credentials: the projector may just be reloading. Try again soon.
+          setError(res.error);
+          window.setTimeout(resume, 3000);
+          return;
+        } else {
+          storage.setPlayer(code, null);
+          setCreds(null);
         }
         setStatus('ready');
       });
     };
     const onKicked = () => {
-      storage.setPlayerId(code, null);
-      setPlayerId(null);
+      storage.setPlayer(code, null);
+      setCreds(null);
       setKicked(true);
     };
-    if (socket.connected) resume();
+    resume();
     socket.on('connect', resume);
     socket.on('player:kicked', onKicked);
     return () => {
@@ -39,12 +47,12 @@ export function usePlayerSession(code: string) {
     };
   }, [code]);
 
-  const join = (id: string) => {
-    storage.setPlayerId(code, id);
-    setPlayerId(id);
+  const join = (c: PlayerCredentials) => {
+    storage.setPlayer(code, c);
+    setCreds(c);
     setKicked(false);
   };
-  return { playerId, status, kicked, join };
+  return { playerId: creds?.playerId ?? null, status, kicked, error, join };
 }
 
 /** Same idea for the host: the projector page can be reloaded without losing the room. */
@@ -53,19 +61,12 @@ export function useHostSession() {
     storage.getHost() ? 'resuming' : 'ready',
   );
   useEffect(() => {
-    const resume = () => {
-      const saved = storage.getHost();
-      if (!saved) return setStatus('ready');
-      socket.emit('host:resume', saved, (res) => {
-        if (!res.ok) storage.setHost(null);
-        setStatus('ready');
-      });
-    };
-    if (socket.connected) resume();
-    socket.on('connect', resume);
-    return () => {
-      socket.off('connect', resume);
-    };
+    const saved = storage.getHost();
+    if (!saved) return;
+    socket.emit('host:resume', saved, (res) => {
+      if (!res.ok) storage.setHost(null);
+      setStatus('ready');
+    });
   }, []);
   return status;
 }

@@ -1368,3 +1368,10 @@ button {
   color: var(--muted);
   font-size: 0.85rem;
 }
+
+.local-warning {
+  max-width: 420px;
+  text-align: center;
+  color: var(--amber);
+  font-weight: 700;
+}

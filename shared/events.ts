@@ -68,9 +68,12 @@ export interface ClientToServerEvents {
   'host:resume': (data: { code: string; hostToken: string }, ack: (res: Ack) => void) => void;
   'player:join': (
     data: { code: string; name: string; animal: AnimalId },
-    ack: (res: Ack<{ playerId: string }>) => void,
+    ack: (res: Ack<{ playerId: string; secret: string }>) => void,
   ) => void;
-  'player:resume': (data: { code: string; playerId: string }, ack: (res: Ack) => void) => void;
+  'player:resume': (
+    data: { code: string; playerId: string; secret: string },
+    ack: (res: Ack) => void,
+  ) => void;
   'game:start': () => void;
   'card:flip': (data: { index: number }) => void;
   'host:award': (data: { playerId: string }) => void;
@@ -100,10 +103,4 @@ export interface ServerToClientEvents {
   'question:result': (data: QuestionResultPayload) => void;
   'game:over': (data: { ranking: Player[] }) => void;
   'player:kicked': () => void;
-}
-
-export interface SocketData {
-  code?: string;
-  role?: 'host' | 'player';
-  playerId?: string;
 }

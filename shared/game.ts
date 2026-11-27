@@ -1,22 +1,20 @@
-import {
-  ANIMAL_IDS,
-  MAX_PLAYERS,
-  socialMediaDeck,
-  type AnimalId,
-  type Card,
-  type Deck,
-  type GameState,
-  type LastMatch,
-  type PairResultPayload,
-  type PublicQuestion,
-  type QuestionResultPayload,
-  type Phase,
-  type Player,
-  type Recap,
-  type RecapQuestion,
-  type RevealInfo,
-  type Settings,
-} from '@brainwashed/shared';
+import { ANIMAL_IDS, MAX_PLAYERS } from './animals';
+import type { Deck } from './deck';
+import { socialMediaDeck } from './decks/socialMedia';
+import type { PairResultPayload, QuestionResultPayload } from './events';
+import type {
+  AnimalId,
+  Card,
+  GameState,
+  LastMatch,
+  PublicQuestion,
+  Phase,
+  Player,
+  Recap,
+  RecapQuestion,
+  RevealInfo,
+  Settings,
+} from './types';
 
 /**
  * Pure game logic. Every function receives a state, never mutates it, and returns a new one.

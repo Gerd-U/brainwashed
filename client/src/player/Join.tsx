@@ -4,7 +4,13 @@ import { ANIMALS, type AnimalId, type RoomPeek } from '@brainwashed/shared';
 import Chibi from '../components/chibi/Chibi';
 import { socket } from '../lib/socket';
 
-export default function Join({ code, onJoined }: { code: string; onJoined: (id: string) => void }) {
+export default function Join({
+  code,
+  onJoined,
+}: {
+  code: string;
+  onJoined: (c: { playerId: string; secret: string }) => void;
+}) {
   const [room, setRoom] = useState<RoomPeek | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -30,7 +36,7 @@ export default function Join({ code, onJoined }: { code: string; onJoined: (id: 
     setBusy(true);
     socket.emit('player:join', { code, name, animal }, (res) => {
       setBusy(false);
-      if (res.ok) onJoined(res.playerId);
+      if (res.ok) onJoined({ playerId: res.playerId, secret: res.secret });
       else setError(res.error);
     });
   };

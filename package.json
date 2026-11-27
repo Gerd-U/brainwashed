@@ -6,30 +6,28 @@
   "type": "module",
   "workspaces": [
     "shared",
-    "server",
     "client"
   ],
   "scripts": {
-    "dev": "concurrently -k -n server,client -c magenta,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
+    "dev": "npm run dev -w client",
     "build": "npm run build -w client",
-    "start": "npm run start -w server",
-    "test": "npm run test -w server",
-    "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
+    "preview": "npm run preview -w client",
+    "test": "npm run test -w shared",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w client",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "smoke": "node scripts/smoke.mjs",
-    "bots": "node scripts/bots.mjs"
+    "bots": "tsx scripts/bots.ts"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "concurrently": "^10.0.7",
     "eslint": "^10.15.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.14.0",
     "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0"
   }

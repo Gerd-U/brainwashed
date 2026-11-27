@@ -18,7 +18,7 @@ export default function PlayerApp() {
   const code = (useParams().code ?? '').toUpperCase();
   const state = useGameState();
   const connected = useConnected();
-  const { playerId, status, kicked, join } = usePlayerSession(code);
+  const { playerId, status, kicked, error, join } = usePlayerSession(code);
   const [result, setResult] = useState<PairResultPayload | null>(null);
 
   useSocketEvent('pair:result', (r) => {
@@ -46,6 +46,7 @@ export default function PlayerApp() {
       <main className="player waiting">
         <Logo size="md" />
         <p className="status">Reconnecting to your feed…</p>
+        {error && <p className="muted">{error}</p>}
       </main>
     );
   }

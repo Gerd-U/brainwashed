@@ -1,7 +1,12 @@
-import { io, type Socket } from 'socket.io-client';
-import type { ClientToServerEvents, ServerToClientEvents } from '@brainwashed/shared';
+import { GameLink, LocalBackend, SupabaseBackend } from '@brainwashed/shared';
 
-export type GameSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
-/** One socket per tab, same origin (Vite proxies /socket.io in dev). */
-export const socket: GameSocket = io({ autoConnect: true, transports: ['websocket', 'polling'] });
+/**
+ * The game connection of this tab. With Supabase configured, phones and the host talk through
+ * Supabase Realtime; without it (local dev) only tabs of the same browser can play together.
+ */
+export const socket = new GameLink(url && key ? new SupabaseBackend(url, key) : new LocalBackend());
+
+export const usingSupabase = socket.backendName === 'supabase';

@@ -4,7 +4,7 @@ import { ANIMAL_BY_ID, MAX_PLAYERS, type GameState, type Settings } from '@brain
 import Chibi from '../components/chibi/Chibi';
 import Logo from '../components/Logo';
 import { useJoinUrl } from '../lib/joinUrl';
-import { socket } from '../lib/socket';
+import { socket, usingSupabase } from '../lib/socket';
 
 export default function Lobby({ state }: { state: GameState }) {
   const url = useJoinUrl(state.code);
@@ -23,6 +23,12 @@ export default function Lobby({ state }: { state: GameState }) {
           ))}
         </div>
         {url && <p className="muted join-url">{url}</p>}
+        {!usingSupabase && (
+          <p className="local-warning">
+            Local mode: only tabs in this browser can join. Add the Supabase keys to play with
+            phones.
+          </p>
+        )}
       </section>
 
       <section className="lobby-side">

@@ -1,19 +1,17 @@
-import { useEffect, useState } from 'react';
+declare const __LAN_IP__: string;
 
-/** Builds the link the QR points to: PUBLIC_URL if the server has one, else the LAN IP. */
+/**
+ * Link the QR points to. VITE_PUBLIC_URL wins; on localhost (dev in class) the LAN IP is used
+ * so phones on the same Wi-Fi can open it; otherwise (Vercel) the current domain.
+ */
 export function useJoinUrl(code: string | undefined) {
-  const [base, setBase] = useState<string | null>(null);
-  useEffect(() => {
-    fetch('/api/info')
-      .then((r) => r.json())
-      .then((info: { lanIp: string; publicUrl: string | null }) => {
-        if (info.publicUrl) return setBase(info.publicUrl.replace(/\/$/, ''));
-        const host = ['localhost', '127.0.0.1'].includes(location.hostname)
-          ? info.lanIp
-          : location.hostname;
-        setBase(`${location.protocol}//${host}${location.port ? `:${location.port}` : ''}`);
-      })
-      .catch(() => setBase(location.origin));
-  }, []);
-  return base && code ? `${base}/play/${code}` : null;
+  if (!code) return null;
+  const configured = import.meta.env.VITE_PUBLIC_URL as string | undefined;
+  let base = configured?.replace(/\/$/, '');
+  if (!base) {
+    const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+    const host = local && __LAN_IP__ ? __LAN_IP__ : location.hostname;
+    base = `${location.protocol}//${host}${location.port ? `:${location.port}` : ''}`;
+  }
+  return `${base}/play/${code}`;
 }
