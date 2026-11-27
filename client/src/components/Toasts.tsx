@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import type { Toast } from '../host/useNotifications';
 import Avatar from './Avatar';
+import { BellRing } from './icons';
 
 /** Stack of phone-style notifications. */
 export default function Toasts({ toasts }: { toasts: Toast[] }) {
@@ -19,10 +20,12 @@ export default function Toasts({ toasts }: { toasts: Toast[] }) {
             {t.animal ? (
               <Avatar animal={t.animal} size={44} />
             ) : (
-              <span className="toast-icon">⚡</span>
+              <span className="toast-icon">
+                <BellRing size={22} />
+              </span>
             )}
             <div>
-              <span className="toast-app">Brainfeed · now</span>
+              <span className="toast-app">Brainwashed! · now</span>
               <p>{t.text}</p>
             </div>
           </motion.div>

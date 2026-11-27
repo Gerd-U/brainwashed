@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { GameState, Player } from '@brainwashed/shared';
 import Chibi from '../components/chibi/Chibi';
+import { OptionShape } from '../components/icons';
 import { OPTION_STYLES, shuffledOrder } from '../lib/options';
 import { socket } from '../lib/socket';
 import { secondsLeft, useClock } from '../lib/useNow';
@@ -83,7 +84,9 @@ export default function Question({ state, me }: { state: GameState; me: Player }
               disabled={answered || left <= 0}
               onClick={() => answer(i)}
             >
-              <span className="option-shape">{style.shape}</span>
+              <span className="option-shape">
+                <OptionShape index={i} />
+              </span>
               {q.options[i]}
             </button>
           );

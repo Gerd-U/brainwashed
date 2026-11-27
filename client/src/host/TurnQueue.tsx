@@ -4,6 +4,7 @@ import Avatar from '../components/Avatar';
 import TimerRing from '../components/TimerRing';
 import { queue } from '../lib/game';
 import { secondsLeft } from '../lib/useNow';
+import { Flame, Heart, Zap } from '../components/icons';
 
 /** Vertical stories-style queue: current player big with a timer ring, then Next / After. */
 export default function TurnQueue({ state, now }: { state: GameState; now: number }) {
@@ -50,10 +51,13 @@ export default function TurnQueue({ state, now }: { state: GameState; now: numbe
               {k === 2 && <span className="queue-tag">After</span>}
               <strong>{p.name}</strong>
               <span className="queue-stats">
-                <span className="queue-likes">♥ {p.likes.toLocaleString('en-US')}</span>
+                <span className="queue-likes">
+                  <Heart size={14} fill="currentColor" /> {p.likes.toLocaleString('en-US')}
+                </span>
                 {p.streak > 0 && (
                   <span className={`queue-streak ${trending ? 'hot' : ''}`}>
-                    {trending ? '🔥' : '⚡'} x{p.streak}
+                    {trending ? <Flame size={14} fill="currentColor" /> : <Zap size={14} />} x
+                    {p.streak}
                   </span>
                 )}
                 {!p.connected && <span className="queue-offline">offline</span>}

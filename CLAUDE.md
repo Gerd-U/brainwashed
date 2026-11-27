@@ -2,7 +2,7 @@
 
 Real-time multiplayer turn-based memory game for English class, theme "Social Media Brainwash".
 Host (projector, `/host`) shows the board; each phone (`/play/:code`) is a controller.
-5 rounds (3 optional) of 6 pairs on a 4x3 board, polls between rounds, podium at the end. Game UI is in English.
+5 rounds (3 optional) of 6 pairs on a 4x3 board, polls between rounds, podium at the end. Game UI is in English. Look: sticker album (see DESIGN.md).
 
 ## Stack (from package.json)
 
@@ -30,7 +30,7 @@ Host (projector, `/host`) shows the board; each phone (`/play/:code`) is a contr
 - `client/src/player/` phone screens
 - `client/src/components/` shared UI (cards, avatar, toasts, logo); `components/chibi/` the 10 SVG chibis
 - `client/src/lib/` connection (`socket.ts`), sessions/reconnect, storage, speech, sound, helpers
-- `client/src/styles/global.css` all styles (Brainfeed theme); `responsive.css` breakpoints for laptops, tablets, phones
+- `client/src/styles/` global.css (layout), responsive.css (breakpoints), album.css (theme: colors, type, stickers). Visual system in `DESIGN.md`, product facts in `PRODUCT.md`
 - `supabase/migrations/` SQL: rooms table + RPC (0001), 24 h auto-delete with optional pg_cron (0002)
 - `scripts/` bots
 

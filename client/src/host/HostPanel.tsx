@@ -4,6 +4,7 @@ import { ANIMAL_BY_ID, type GameState } from '@brainwashed/shared';
 import Avatar from '../components/Avatar';
 import { currentPlayerId } from '../lib/game';
 import { socket } from '../lib/socket';
+import { Pause, Play, Settings, SkipForward, Smile, StopIcon, X } from '../components/icons';
 
 /** Gear button + side drawer with the teacher controls. */
 export default function HostPanel({ state }: { state: GameState }) {
@@ -23,7 +24,11 @@ export default function HostPanel({ state }: { state: GameState }) {
           disabled={!canPause && !state.paused}
           onClick={() => socket.emit('host:pause', { paused: !state.paused })}
         >
-          {state.paused ? '▶' : '❚❚'}
+          {state.paused ? (
+            <Play size={20} fill="currentColor" />
+          ) : (
+            <Pause size={20} fill="currentColor" />
+          )}
         </button>
         <button
           className="icon-btn"
@@ -31,7 +36,7 @@ export default function HostPanel({ state }: { state: GameState }) {
           aria-label="Control panel"
           onClick={() => setOpen(true)}
         >
-          ⚙
+          <Settings size={20} />
         </button>
       </div>
 
@@ -55,7 +60,7 @@ export default function HostPanel({ state }: { state: GameState }) {
               <header>
                 <h2>Control panel</h2>
                 <button className="icon-btn" aria-label="Close" onClick={() => setOpen(false)}>
-                  ✕
+                  <X size={20} />
                 </button>
               </header>
 
@@ -65,14 +70,15 @@ export default function HostPanel({ state }: { state: GameState }) {
                   disabled={!canPause && !state.paused}
                   onClick={() => socket.emit('host:pause', { paused: !state.paused })}
                 >
-                  {state.paused ? '▶ Resume game' : '❚❚ Pause game'}
+                  {state.paused ? <Play size={18} /> : <Pause size={18} />}
+                  {state.paused ? 'Resume game' : 'Pause game'}
                 </button>
                 <button
                   className="btn"
                   disabled={state.phase !== 'playing'}
                   onClick={() => socket.emit('host:skip')}
                 >
-                  ⏭ Skip turn
+                  <SkipForward size={18} /> Skip turn
                 </button>
                 <button
                   className={`btn ${state.settings.reactions ? '' : 'btn-danger'}`}
@@ -81,7 +87,8 @@ export default function HostPanel({ state }: { state: GameState }) {
                     socket.emit('room:settings', { reactions: !state.settings.reactions })
                   }
                 >
-                  {state.settings.reactions ? '😂 Reactions: on' : '🚫 Reactions: off'}
+                  <Smile size={18} />
+                  {state.settings.reactions ? 'Reactions: on' : 'Reactions: off'}
                 </button>
               </div>
 
@@ -95,7 +102,7 @@ export default function HostPanel({ state }: { state: GameState }) {
                         {p.name} {p.id === current && <span className="pill">now</span>}
                       </strong>
                       <span className="muted small">
-                        {ANIMAL_BY_ID[p.animal].username} · ♥ {p.likes} ·{' '}
+                        {ANIMAL_BY_ID[p.animal].username} · {p.likes} likes ·{' '}
                         {p.connected ? 'online' : 'offline'}
                       </span>
                     </div>
@@ -144,7 +151,7 @@ export default function HostPanel({ state }: { state: GameState }) {
                     disabled={state.phase === 'finished' || state.phase === 'lobby'}
                     onClick={() => setConfirmEnd(true)}
                   >
-                    ⏹ End game
+                    <StopIcon size={18} /> End game
                   </button>
                 )}
               </div>

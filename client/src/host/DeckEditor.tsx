@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { exportDeck, importDeck, type CsvError, type Deck } from '@brainwashed/shared';
 import { DEFAULT_DECK, decks } from '../lib/decks';
 import { downloadText } from '../lib/download';
+import { Download, X } from '../components/icons';
 
 interface Props {
   selectedId: string;
@@ -71,7 +72,7 @@ export default function DeckEditor({ selectedId, onSelect, onClose }: Props) {
         <header>
           <h2>Decks</h2>
           <button className="icon-btn" aria-label="Close" onClick={onClose}>
-            ✕
+            <X size={22} />
           </button>
         </header>
 
@@ -103,7 +104,7 @@ export default function DeckEditor({ selectedId, onSelect, onClose }: Props) {
               ))}
             </ul>
             <button className="btn" onClick={() => download(selected)}>
-              ⬇ Download “{selected.title}” as CSV template
+              <Download size={18} /> Download “{selected.title}” as CSV template
             </button>
 
             <h3>Import a deck</h3>
@@ -186,7 +187,7 @@ export default function DeckEditor({ selectedId, onSelect, onClose }: Props) {
                 </ul>
                 {shown.questions[i] && (
                   <p className="muted small">
-                    Then: {shown.questions[i].prompt} ✓{' '}
+                    Then: {shown.questions[i].prompt} →{' '}
                     {shown.questions[i].options[shown.questions[i].correctIndex]}
                   </p>
                 )}

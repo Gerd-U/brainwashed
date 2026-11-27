@@ -3,6 +3,7 @@ import type { GameState, Player } from '@brainwashed/shared';
 import Chibi from '../components/chibi/Chibi';
 import { socket } from '../lib/socket';
 import { secondsLeft, useClock } from '../lib/useNow';
+import { Check, Eye } from '../components/icons';
 
 /** Mini 4x3 board: positions only, never the card text. */
 export default function MyTurn({ state, me }: { state: GameState; me: Player }) {
@@ -34,7 +35,7 @@ export default function MyTurn({ state, me }: { state: GameState; me: Player }) 
               disabled={!canFlip || matched || up}
               onClick={() => socket.emit('card:flip', { index: i })}
             >
-              {matched ? '✓' : up ? '👀' : i + 1}
+              {matched ? <Check size={26} strokeWidth={3} /> : up ? <Eye size={26} /> : i + 1}
             </button>
           );
         })}

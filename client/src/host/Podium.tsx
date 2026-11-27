@@ -9,6 +9,7 @@ import { safePlay, sounds } from '../lib/sound';
 import { storage } from '../lib/storage';
 import { downloadText } from '../lib/download';
 import { resultsCsv } from '../lib/results';
+import { Download, Heart, ListChecks, Trophy } from '../components/icons';
 
 const PLACES = [
   { label: '2nd', height: 220, order: 0, rank: 1 },
@@ -42,14 +43,14 @@ export default function Podium({ state }: { state: GameState }) {
             className={`chip ${tab === 'podium' ? 'on' : ''}`}
             onClick={() => setTab('podium')}
           >
-            🏆 Podium
+            <Trophy size={18} /> Podium
           </button>
           <button className={`chip ${tab === 'recap' ? 'on' : ''}`} onClick={() => setTab('recap')}>
-            📋 Recap
+            <ListChecks size={18} /> Recap
           </button>
         </div>
         <button className="btn btn-cyan" onClick={downloadResults}>
-          ⬇ Download results
+          <Download size={18} /> Download results
         </button>
         <button className="btn" onClick={newRoom}>
           New room
@@ -79,7 +80,9 @@ export default function Podium({ state }: { state: GameState }) {
                       trending={place.rank === 0}
                     />
                     <strong>{p.name}</strong>
-                    <span className="podium-likes">♥ {p.likes.toLocaleString('en-US')}</span>
+                    <span className="podium-likes">
+                      <Heart size={18} fill="currentColor" /> {p.likes.toLocaleString('en-US')}
+                    </span>
                   </motion.div>
                   <motion.div
                     className="podium-block"
@@ -114,7 +117,7 @@ export default function Podium({ state }: { state: GameState }) {
                     {p.name}
                     <span className="muted small">{ANIMAL_BY_ID[p.animal].username}</span>
                   </td>
-                  <td>♥ {p.likes.toLocaleString('en-US')}</td>
+                  <td className="num">{p.likes.toLocaleString('en-US')}</td>
                   <td>{p.pairsFound}</td>
                   <td>{p.bestStreak}</td>
                 </tr>

@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import type { Card, Player } from '@brainwashed/shared';
 import Chibi from './chibi/Chibi';
+import { Heart, MessageCircle, Send } from './icons';
 
 interface Props {
   card: Card;
@@ -37,18 +38,20 @@ export default function PostCard({ card, index, matchedColor, lifted, glow, matc
       >
         <div className="post-face post-back">
           <span className="post-number">{index + 1}</span>
-          <span className="post-logo">Brainfeed</span>
+          <span className="post-logo">Brainwashed!</span>
         </div>
         <div className={`post-face post-front ${shown.side ?? ''}`}>
           <div className="post-header">
             <span className="post-dot" />
-            <span>{shown.side === 'term' ? '#word' : '#meaning'}</span>
+            <span>{shown.side === 'term' ? 'Word' : 'Meaning'}</span>
           </div>
           <p className={`post-text ${(shown.text?.length ?? 0) > 34 ? 'long' : ''}`}>
             {shown.text}
           </p>
           <div className="post-actions" aria-hidden>
-            ♥ ↻ ✈
+            <Heart size={16} />
+            <MessageCircle size={16} />
+            <Send size={16} />
           </div>
           {card.matchedBy && matchedBy && (
             <span className="match-badge" title={`Matched by ${matchedBy.name}`}>

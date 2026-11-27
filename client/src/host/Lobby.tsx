@@ -8,6 +8,7 @@ import { decks } from '../lib/decks';
 import { useJoinUrl } from '../lib/joinUrl';
 import DeckEditor from './DeckEditor';
 import { socket, usingSupabase } from '../lib/socket';
+import { Pencil } from '../components/icons';
 
 export default function Lobby({ state }: { state: GameState }) {
   const url = useJoinUrl(state.code);
@@ -90,7 +91,7 @@ export default function Lobby({ state }: { state: GameState }) {
               ))}
             </select>
             <button className="chip" onClick={() => setEditing(true)}>
-              ✎ Edit decks
+              <Pencil size={16} /> Edit decks
             </button>
           </div>
           <div className="option">
@@ -124,7 +125,7 @@ export default function Lobby({ state }: { state: GameState }) {
               onClick={() => set({ algorithm: !settings.algorithm })}
               aria-pressed={settings.algorithm}
             >
-              {settings.algorithm ? 'On ⚡' : 'Off'}
+              {settings.algorithm ? 'On' : 'Off'}
             </button>
             <span className="muted small option-help">
               Every 6 turns two hidden posts swap places
@@ -137,7 +138,7 @@ export default function Lobby({ state }: { state: GameState }) {
               onClick={() => set({ reactions: !settings.reactions })}
               aria-pressed={settings.reactions}
             >
-              {settings.reactions ? 'On 😂' : 'Off'}
+              {settings.reactions ? 'On' : 'Off'}
             </button>
             <span className="muted small option-help">Waiting players can send emoji</span>
           </div>

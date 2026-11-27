@@ -30,6 +30,7 @@ const MOUTH_Y: Partial<Record<AnimalId, number | null>> = {
   penguin: 136,
   owl: 138,
   capybara: 132,
+  raccoon: 134,
 };
 
 const HEART = 'M0 4 C-10 -4 -6 -12 0 -6 C6 -12 10 -4 0 4z';

@@ -405,4 +405,73 @@ export const ART: Record<AnimalId, AnimalArt> = {
       </>
     ),
   },
+
+  raccoon: {
+    body: '#8e909c',
+    belly: '#e6e3dc',
+    limbs: '#4a4b55',
+    back: (
+      <g>
+        <path
+          d="M128 194 q46 8 50 -34 q2 -16 -10 -20"
+          fill="none"
+          stroke="#8e909c"
+          strokeWidth="16"
+          strokeLinecap="round"
+        />
+        <path
+          d="M150 194 l8 -10 M168 178 l10 -6 M174 158 l12 -2"
+          stroke="#3b3c45"
+          strokeWidth="7"
+          strokeLinecap="round"
+        />
+      </g>
+    ),
+    earL: {
+      node: (
+        <>
+          <path d="M42 66 Q38 26 70 34 Q74 52 60 66z" fill="#8e909c" />
+          <path d="M50 60 Q48 38 66 42 Q66 52 58 60z" fill="#3b3c45" />
+        </>
+      ),
+      origin: [58, 62],
+    },
+    earR: {
+      node: (
+        <>
+          <path d="M158 66 Q162 26 130 34 Q126 52 140 66z" fill="#8e909c" />
+          <path d="M150 60 Q152 38 134 42 Q134 52 142 60z" fill="#3b3c45" />
+        </>
+      ),
+      origin: [142, 62],
+    },
+    head: (
+      <>
+        <circle cx="100" cy="94" r="64" fill="#8e909c" />
+        <path d="M44 112 Q100 160 156 112 Q150 156 100 158 Q50 156 44 112z" fill="#e6e3dc" />
+        <path
+          d="M40 96 Q60 78 100 92 Q140 78 160 96 Q158 120 132 118 Q112 116 100 106 Q88 116 68 118 Q42 120 40 96z"
+          fill="#2f3039"
+        />
+        <path
+          d="M70 62 Q100 50 130 62"
+          fill="none"
+          stroke="#e6e3dc"
+          strokeWidth="6"
+          strokeLinecap="round"
+        />
+      </>
+    ),
+    eyeY: 100,
+    eyeDx: 26,
+    eyeScale: 0.9,
+    face: <ellipse cx="100" cy="122" rx="9" ry="6.5" fill="#22232b" />,
+    accessory: (
+      <>
+        <path d="M46 54 Q52 16 100 16 Q148 16 154 54z" fill="#f2c230" />
+        <path d="M30 58 Q100 36 170 58 Q172 66 164 68 Q100 50 36 68 Q28 66 30 58z" fill="#e0a91a" />
+        <path d="M58 40 Q100 30 142 40" fill="none" stroke="#c98d0c" strokeWidth="3" />
+      </>
+    ),
+  },
 };

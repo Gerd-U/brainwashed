@@ -4,6 +4,7 @@ import { ANIMAL_BY_ID, type LastMatch, type Player } from '@brainwashed/shared';
 import Chibi from '../components/chibi/Chibi';
 import { socket } from '../lib/socket';
 import { speak } from '../lib/speech';
+import { Heart, Mic, Play, Volume2 } from '../components/icons';
 
 /** Full-screen "featured post" shown when a pair is found. The voice reads it in English. */
 export default function FeaturedPost({ match, player }: { match: LastMatch; player: Player }) {
@@ -20,7 +21,7 @@ export default function FeaturedPost({ match, player }: { match: LastMatch; play
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
     >
-      <span className="featured-label">⭐ Featured post</span>
+      <span className="featured-label">New sticker unlocked</span>
       <motion.article
         className="featured-post"
         style={{ ['--owner' as string]: meta.ui }}
@@ -34,7 +35,9 @@ export default function FeaturedPost({ match, player }: { match: LastMatch; play
             <strong>{player.name}</strong>
             <span className="muted">{meta.username}</span>
           </div>
-          <span className="featured-likes">+{match.points} ♥</span>
+          <span className="featured-likes">
+            +{match.points} <Heart size={26} fill="currentColor" />
+          </span>
         </header>
         <div className="featured-pair">
           <div className="featured-card term">{match.term}</div>
@@ -43,17 +46,18 @@ export default function FeaturedPost({ match, player }: { match: LastMatch; play
         </div>
         <footer>
           <button className="btn" onClick={() => speak([match.term, match.definition])}>
-            🔊 Listen again
+            <Volume2 size={20} /> Listen again
           </button>
           <button
             className="btn btn-cyan"
             disabled={match.pronunciationAwarded}
             onClick={() => socket.emit('host:award', { playerId: player.id })}
           >
-            {match.pronunciationAwarded ? '🎤 Pronunciation +100 ✓' : '🎤 +100 pronunciation'}
+            <Mic size={20} />
+            {match.pronunciationAwarded ? 'Pronunciation +100 given' : '+100 pronunciation'}
           </button>
           <button className="btn btn-primary" onClick={() => socket.emit('host:continue')}>
-            Continue ▶
+            Continue <Play size={18} fill="currentColor" />
           </button>
         </footer>
       </motion.article>

@@ -2,7 +2,17 @@ export type Phase =
   'lobby' | 'roundIntro' | 'playing' | 'revealing' | 'question' | 'questionResult' | 'finished';
 
 export type AnimalId =
-  'sloth' | 'toucan' | 'frog' | 'monkey' | 'cat' | 'fox' | 'panda' | 'penguin' | 'capybara' | 'owl';
+  | 'sloth'
+  | 'toucan'
+  | 'frog'
+  | 'monkey'
+  | 'cat'
+  | 'fox'
+  | 'panda'
+  | 'penguin'
+  | 'capybara'
+  | 'owl'
+  | 'raccoon';
 
 export type ChibiState = 'idle' | 'turn' | 'happy' | 'sad';
 

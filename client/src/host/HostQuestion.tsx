@@ -8,6 +8,7 @@ import HostPanel from './HostPanel';
 import { socket } from '../lib/socket';
 import { speak } from '../lib/speech';
 import { secondsLeft, useClock } from '../lib/useNow';
+import { Check, OptionShape, Pause, Play } from '../components/icons';
 
 /** Question between rounds and its result, on the projector. */
 export default function HostQuestion({ state }: { state: GameState }) {
@@ -34,7 +35,7 @@ export default function HostQuestion({ state }: { state: GameState }) {
         <div className="question-head-right">
           {!result && (
             <span className={`question-timer ${left <= 5 && !state.paused ? 'urgent' : ''}`}>
-              {state.paused ? '❚❚' : left}
+              {state.paused ? <Pause size={36} fill="currentColor" /> : left}
             </span>
           )}
           <HostPanel state={state} />
@@ -52,7 +53,9 @@ export default function HostQuestion({ state }: { state: GameState }) {
               className={`question-option ${result ? (correct ? 'correct' : 'wrong') : ''}`}
               style={{ ['--opt' as string]: style.color }}
             >
-              <span className="option-shape">{style.shape}</span>
+              <span className="option-shape">
+                <OptionShape index={i} />
+              </span>
               <span className="option-text">{opt}</span>
               {result && (
                 <div className="option-bar">
@@ -65,7 +68,11 @@ export default function HostQuestion({ state }: { state: GameState }) {
                   <span className="option-count">{counts[i]}</span>
                 </div>
               )}
-              {correct && <span className="option-check">✓</span>}
+              {correct && (
+                <span className="option-check">
+                  <Check size={34} strokeWidth={3} />
+                </span>
+              )}
             </div>
           );
         })}
@@ -112,7 +119,7 @@ export default function HostQuestion({ state }: { state: GameState }) {
             <h2>{q.followUp}</h2>
           </div>
           <button className="btn btn-primary btn-xl" onClick={() => socket.emit('round:next')}>
-            Next round ▶
+            Next round <Play size={22} fill="currentColor" />
           </button>
         </div>
       )}

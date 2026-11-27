@@ -11,6 +11,7 @@ import FeaturedPost from './FeaturedPost';
 import HostPanel from './HostPanel';
 import TurnQueue from './TurnQueue';
 import { useLift } from './useLift';
+import { Play, Zap } from '../components/icons';
 
 export default function HostGame({ state }: { state: GameState }) {
   const now = useClock(state);
@@ -36,7 +37,11 @@ export default function HostGame({ state }: { state: GameState }) {
           Round {state.round}/{state.totalRounds} · {state.roundTitle}
         </span>
         <span className="pill">{pairsLeft(state)}/6 left</span>
-        {state.settings.algorithm && <span className="pill pill-algo">⚡ The Algorithm</span>}
+        {state.settings.algorithm && (
+          <span className="pill pill-algo">
+            <Zap size={16} /> The Algorithm
+          </span>
+        )}
         <HostPanel state={state} />
       </header>
 
@@ -100,7 +105,7 @@ export default function HostGame({ state }: { state: GameState }) {
               className="btn btn-primary btn-xl"
               onClick={() => socket.emit('host:pause', { paused: false })}
             >
-              ▶ Resume
+              <Play size={20} fill="currentColor" /> Resume
             </button>
           </motion.div>
         )}

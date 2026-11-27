@@ -92,6 +92,14 @@ export const ANIMALS: AnimalMeta[] = [
     ui: '#a37bff',
     accessory: 'round glasses',
   },
+  {
+    id: 'raccoon',
+    name: 'Raccoon',
+    username: '@trash.panda.tv',
+    color: '#8e909c',
+    ui: '#b7bac6',
+    accessory: 'bucket hat',
+  },
 ];
 
 export const ANIMAL_BY_ID: Record<AnimalId, AnimalMeta> = Object.fromEntries(

@@ -1,11 +1,11 @@
 # brainwashed 🧠📱
 
-Juego de memoria multijugador en tiempo real para la clase de inglés, con el tema **"Social Media Brainwash"**. Toda la interfaz del juego está en inglés y la estética imita una red social ficticia llamada **Brainfeed**: fondo oscuro con degradados neón, cartas con forma de post, puntos en _likes_, notificaciones y una fila de turnos estilo _stories_.
+Juego de memoria multijugador en tiempo real para la clase de inglés, con el tema **"Social Media Brainwash"**. Toda la interfaz del juego está en inglés. La estética es un **álbum de figuritas**: cada ronda es una página impresa en un color fuerte, las cartas boca abajo son las casillas numeradas y las parejas encontradas se "pegan" como calcomanías. Pensado para proyectarse en un aula iluminada. El juego habla el idioma de las redes sociales (likes, notificaciones, stories, _trending_). El sistema visual está en [`DESIGN.md`](DESIGN.md) y los datos del producto en [`PRODUCT.md`](PRODUCT.md).
 
 - **Host** (`/host`): la laptop conectada al proyector (pensada para 1920×1080). Muestra el tablero, los personajes, la fila de turnos y las preguntas.
 - **Player** (`/play/CODE`): el celular de cada estudiante funciona como control. Se entra escaneando el QR.
 
-Hasta 10 jugadores (pensado para 8), cada uno con un chibi distinto: Sloth, Toucan, Red frog, Howler monkey, Cat, Fox, Panda, Penguin, Capybara y Owl. Todos son SVG originales hechos a mano en React.
+Hasta 10 jugadores (pensado para 8), cada uno con un chibi distinto: Sloth, Toucan, Red frog, Howler monkey, Cat, Fox, Panda, Penguin, Capybara, Owl y Raccoon. Todos son SVG originales hechos a mano en React.
 
 ## Cómo se juega
 
@@ -176,3 +176,4 @@ Cuando algo de la especificación chocaba o no estaba definido, se eligió la op
 21. **Mazos propios**: se importan en el lobby (✎ Edit decks) con dos CSV o texto pegado de Google Sheets. Cada mazo necesita entre 3 y 5 rondas de 6 parejas y una pregunta después de cada ronda menos la última. Se guardan en el `localStorage` del navegador del host, así que hay que importarlos en la laptop del proyector. La opción "Rounds" queda limitada a las rondas que tenga el mazo (con un mazo de 4 rondas, "5" juega 4). Los títulos de ronda de un mazo importado son "Round 1", "Round 2"…
 22. **Borrado automático y privacidad**: las salas y su copia guardada se borran a las 24 horas (`0002_auto_delete_rooms.sql`). Si el proyecto de Supabase tiene `pg_cron`, una tarea corre cada hora; si no, la limpieza se ejecuta cada vez que se crea una sala. Supabase no guarda nada más: los mensajes de Realtime no se almacenan.
 23. **Nickname**: el campo para unirse se llama "Nickname" y acepta máximo 15 caracteres, para que los estudiantes no tengan que usar su nombre real.
+24. **Rediseño "álbum de figuritas"**: se cambió el tema oscuro neón por páginas de color claras y saturadas, porque el aula está iluminada y los fondos oscuros se lavan en el proyector. El nombre en pantalla pasó de "Brainfeed" a "Brainwashed!". Se agregó un mapache como personaje 11 (hay 11 animales para máximo 10 jugadores). Las fuentes (Big Shoulders Display y Figtree) van incluidas en el proyecto para que funcionen sin internet.

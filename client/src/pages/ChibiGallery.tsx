@@ -7,7 +7,7 @@ const STATES: ChibiState[] = ['idle', 'turn', 'happy', 'sad'];
 export default function ChibiGallery() {
   return (
     <main className="chibi-gallery">
-      <h1 className="brand">Brainfeed creators</h1>
+      <h1 className="brand">Brainwashed! creators</h1>
       <table>
         <thead>
           <tr>

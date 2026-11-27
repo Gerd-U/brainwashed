@@ -14,10 +14,12 @@ import Lobby from './Lobby';
 import Podium from './Podium';
 import { useNotifications } from './useNotifications';
 import { useWakeLock } from '../lib/useWakeLock';
+import { usePageColor } from '../lib/usePageColor';
 
 function HostScreens({ state }: { state: GameState }) {
   const toasts = useNotifications(state);
   useWakeLock(true);
+  usePageColor(state.phase === 'lobby' || state.phase === 'finished' ? 0 : state.round);
   let screen;
   if (state.phase === 'lobby') screen = <Lobby state={state} />;
   else if ((state.phase === 'question' || state.phase === 'questionResult') && state.question)

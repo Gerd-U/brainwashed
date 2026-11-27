@@ -1,9 +1,9 @@
 /** Colors and shapes for the four answer options (A-D). */
 export const OPTION_STYLES = [
-  { color: '#a855f7', shape: '▲' },
-  { color: '#ec4899', shape: '◆' },
-  { color: '#22d3ee', shape: '●' },
-  { color: '#f59e0b', shape: '■' },
+  { color: '#5b33c7' },
+  { color: '#c81e5b' },
+  { color: '#0a7484' },
+  { color: '#a35a00' },
 ] as const;
 
 /** Deterministic shuffle per player and question, so it survives re-renders and reloads. */

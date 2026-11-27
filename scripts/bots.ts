@@ -48,6 +48,7 @@ async function bot(i: number) {
     'penguin',
     'capybara',
     'owl',
+    'raccoon',
   ];
   const animal = ALL.find((a) => !peek.room.takenAnimals.includes(a));
   const res = await call(link, 'player:join', { code, name: NAMES[i], animal });
