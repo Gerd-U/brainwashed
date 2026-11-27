@@ -36,6 +36,7 @@ export default function Board({ state, lift, swapped = [] }: Props) {
             lifted={lift?.index === i}
             glow={swapped.includes(i)}
             matchedColor={owner ? ANIMAL_BY_ID[owner.animal].ui : undefined}
+            matchedBy={owner}
           />
         );
       })}

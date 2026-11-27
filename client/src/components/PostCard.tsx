@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
-import type { Card } from '@brainwashed/shared';
+import type { Card, Player } from '@brainwashed/shared';
+import Chibi from './chibi/Chibi';
 
 interface Props {
   card: Card;
@@ -8,10 +9,12 @@ interface Props {
   matchedColor?: string;
   lifted?: boolean;
   glow?: boolean;
+  /** Who found this pair: their chibi face is shown in the corner. */
+  matchedBy?: Player;
 }
 
 /** A board card shaped like a social media post. */
-export default function PostCard({ card, index, matchedColor, lifted, glow }: Props) {
+export default function PostCard({ card, index, matchedColor, lifted, glow, matchedBy }: Props) {
   const faceUp = Boolean(card.text);
   // Keep the last text so it does not vanish while the card turns back over.
   const last = useRef<Card>(card);
@@ -44,7 +47,15 @@ export default function PostCard({ card, index, matchedColor, lifted, glow }: Pr
           <p className={`post-text ${(shown.text?.length ?? 0) > 34 ? 'long' : ''}`}>
             {shown.text}
           </p>
-          <div className="post-actions">♥ ↻ ✈</div>
+          <div className="post-actions" aria-hidden>
+            ♥ ↻ ✈
+          </div>
+          {card.matchedBy && matchedBy && (
+            <span className="match-badge" title={`Matched by ${matchedBy.name}`}>
+              <Chibi animal={matchedBy.animal} variant="head" size={30} state="happy" />
+              <span className="sr-only">Matched by {matchedBy.name}</span>
+            </span>
+          )}
         </div>
       </motion.div>
     </motion.div>
