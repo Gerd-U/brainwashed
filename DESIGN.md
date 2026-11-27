@@ -8,24 +8,26 @@ and `responsive.css` (breakpoints).
 
 ## Color
 
-Strategy: **Committed** — the page color owns the whole screen; white paper and stickers sit on it.
+Palette chosen by the user (pastels), balanced with two deep tones derived from it.
+Strategy: **Committed** — the page color owns the whole screen; white paper and stickers sit on it,
+all text is plum-tinted ink.
 
-| Role            | Value                                   | Use                                                                               |
-| --------------- | --------------------------------------- | --------------------------------------------------------------------------------- |
-| Page 0/1 cobalt | `#2346c8`                               | lobby, podium, round 1                                                            |
-| Page 2 tomato   | `#c4321e`                               | round 2                                                                           |
-| Page 3 emerald  | `#0b7a52`                               | round 3                                                                           |
-| Page 4 violet   | `#5b35c4`                               | round 4                                                                           |
-| Page 5 rust     | `#ad4c00`                               | round 5                                                                           |
-| Ink             | `#16172b`                               | text on paper / stickers / yellow                                                 |
-| Ink 2           | `#555873`                               | secondary text on paper                                                           |
-| Paper           | `#ffffff`, `#f2f3f8`                    | panels, stickers, quiet buttons                                                   |
-| Sun             | `#ffd23a`                               | primary actions, wordmark, round title band, "your turn" phone screen, focus ring |
-| Heart           | `#d81b5a`                               | likes on paper, urgent timer                                                      |
-| Answer A-D      | `#5b33c7` `#c81e5b` `#0a7484` `#a35a00` | poll options (white text)                                                         |
+| Role        | Value                                   | Use                                                                                                             |
+| ----------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Cream       | `#f8f6df`                               | lobby, podium, round 5                                                                                          |
+| Light pink  | `#ffdbdf`                               | round 1                                                                                                         |
+| Light green | `#d6e8b6`                               | round 2                                                                                                         |
+| Pink        | `#ffc3cb`                               | round 3, wordmark sticker, toast icon, text selection                                                           |
+| Green       | `#c6d999`                               | round 4                                                                                                         |
+| Ink         | `#2b2433`                               | all text on pages, paper and pastels (≥9.8:1)                                                                   |
+| Ink 2       | `#5e5566`                               | secondary text (≥4.6:1 on every pastel)                                                                         |
+| Paper       | `#ffffff`, `#fbf9ef`                    | stickers, panels, quiet buttons                                                                                 |
+| Rose        | `#a8324a`                               | primary actions, round title band, "your turn" phone screen, focus ring, likes, urgent timer (white text 6.5:1) |
+| Olive       | `#4e6a20`                               | selected options, correct answer, timer, progress (white text 6.2:1)                                            |
+| Answer A-D  | `#a8324a` `#4e6a20` `#7b3f6a` `#8a4a2e` | poll options (white text ≥6:1)                                                                                  |
 
-The page color is set with `data-page` on `<html>` (`usePageColor`). White on every page color
-is ≥5.2:1; sun is used for large type or as a ground under ink, never for small text on a page.
+The page color is set with `data-page` on `<html>` (`usePageColor`). Pastels are never used for
+text; rose and olive carry every strong signal so the pastels stay calm.
 
 ## Type
 
@@ -56,7 +58,7 @@ copy), never as icons.
 
 ## Phone
 
-Waiting = the round's page color. **Your turn = the whole screen turns sun yellow** with ink
+Waiting = the round's pastel page. **Your turn = the whole screen turns rose** with white
 slots, so a student knows it is their move from across the room.
 
 ## Characters
