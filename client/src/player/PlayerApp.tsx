@@ -8,6 +8,7 @@ import { currentPlayerId } from '../lib/game';
 import { useConnected, useGameState } from '../lib/useGameState';
 import { usePlayerSession } from '../lib/useSession';
 import { useSocketEvent } from '../lib/useSocketEvent';
+import { useWakeLock } from '../lib/useWakeLock';
 import Final from './Final';
 import Join from './Join';
 import MyTurn from './MyTurn';
@@ -19,6 +20,7 @@ export default function PlayerApp() {
   const state = useGameState();
   const connected = useConnected();
   const { playerId, status, kicked, error, join } = usePlayerSession(code);
+  useWakeLock(Boolean(playerId && !kicked));
   const [result, setResult] = useState<PairResultPayload | null>(null);
 
   useSocketEvent('pair:result', (r) => {
