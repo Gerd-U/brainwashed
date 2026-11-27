@@ -1,14 +1,30 @@
+import { useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ANIMAL_BY_ID, MAX_PLAYERS, type GameState, type Settings } from '@brainwashed/shared';
 import Chibi from '../components/chibi/Chibi';
 import Logo from '../components/Logo';
+import { decks } from '../lib/decks';
 import { useJoinUrl } from '../lib/joinUrl';
+import DeckEditor from './DeckEditor';
 import { socket, usingSupabase } from '../lib/socket';
 
 export default function Lobby({ state }: { state: GameState }) {
   const url = useJoinUrl(state.code);
   const set = (patch: Partial<Settings>) => socket.emit('room:settings', patch);
+  const [deckId, setDeckId] = useState(decks.selectedId);
+  const [editing, setEditing] = useState(false);
+  const deck = decks.get(deckId);
+
+  // The host engine plays with the deck chosen here (saved in this browser).
+  useEffect(() => {
+    socket.emit('room:deck', { deck: decks.get(deckId) });
+  }, [deckId, state.code]);
+
+  const pickDeck = (id: string) => {
+    decks.select(id);
+    setDeckId(id);
+  };
   const { settings } = state;
 
   return (
@@ -60,6 +76,24 @@ export default function Lobby({ state }: { state: GameState }) {
 
         <div className="lobby-options">
           <div className="option">
+            <span>Deck</span>
+            <select
+              className="input deck-select"
+              value={deckId}
+              onChange={(e) => pickDeck(e.target.value)}
+              aria-label="Deck"
+            >
+              {decks.all().map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.title}
+                </option>
+              ))}
+            </select>
+            <button className="chip" onClick={() => setEditing(true)}>
+              ✎ Edit decks
+            </button>
+          </div>
+          <div className="option">
             <span>Rounds</span>
             {([3, 5] as const).map((n) => (
               <button
@@ -67,7 +101,7 @@ export default function Lobby({ state }: { state: GameState }) {
                 className={`chip ${settings.totalRounds === n ? 'on' : ''}`}
                 onClick={() => set({ totalRounds: n })}
               >
-                {n}
+                {Math.min(n, deck.rounds.length)}
               </button>
             ))}
           </div>
@@ -106,6 +140,9 @@ export default function Lobby({ state }: { state: GameState }) {
           Start
         </button>
       </section>
+      {editing && (
+        <DeckEditor selectedId={deckId} onSelect={pickDeck} onClose={() => setEditing(false)} />
+      )}
     </main>
   );
 }

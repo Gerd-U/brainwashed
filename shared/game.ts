@@ -141,6 +141,21 @@ export function sanitizeSettings(s: Partial<Settings>): Settings {
   };
 }
 
+/** Rounds actually played: the setting, capped by the rounds the deck has. */
+export const totalRounds = (s: GameData) => Math.min(s.settings.totalRounds, s.deck.rounds.length);
+
+/** Lobby only: play with another deck (validated by the deck editor). */
+export function setDeck(state: GameData, deck: Deck): GameData {
+  if (state.phase !== 'lobby') return state;
+  const valid =
+    deck?.rounds?.length >= 3 &&
+    deck.rounds.length <= 5 &&
+    deck.rounds.every((r) => r.pairs?.length === 6) &&
+    deck.questions?.length >= deck.rounds.length - 1;
+  if (!valid) return state;
+  return { ...clone(state), deck: clone(deck) };
+}
+
 export function updateSettings(state: GameData, patch: Partial<Settings>): GameData {
   if (state.phase !== 'lobby') return state;
   const s = clone(state);
@@ -456,7 +471,7 @@ export function timeoutTurn(state: GameData, now: number, rng: Rng): GameData {
 
 /** After the last pair: a question between rounds, or the end of the game. */
 export function endRound(state: GameData, now: number, _rng: Rng): GameData {
-  if (state.round >= state.settings.totalRounds) return finishGame(state);
+  if (state.round >= totalRounds(state)) return finishGame(state);
   return startQuestion(state, now);
 }
 
@@ -702,7 +717,9 @@ export function toPublic(state: GameData, now: number): GameState {
     code: state.code,
     phase: state.phase,
     round: state.round,
-    totalRounds: state.settings.totalRounds,
+    totalRounds: totalRounds(state),
+    deckTitle: state.deck.title,
+    deckRounds: state.deck.rounds.length,
     roundTitle: roundTitle(state),
     settings: state.settings,
     players: state.players,

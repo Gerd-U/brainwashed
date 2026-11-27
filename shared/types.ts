@@ -93,6 +93,8 @@ export interface GameState {
   phase: Phase;
   round: number;
   totalRounds: number;
+  deckTitle: string;
+  deckRounds: number;
   roundTitle: string;
   settings: Settings;
   players: Player[];

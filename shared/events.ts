@@ -1,3 +1,4 @@
+import type { Deck } from './deck';
 import type { Ack, AnimalId, Card, GameState, Player, Settings } from './types';
 
 export const EVENTS = {
@@ -65,6 +66,7 @@ export interface ClientToServerEvents {
   ) => void;
   'room:peek': (data: { code: string }, ack: (res: Ack<{ room: RoomPeek }>) => void) => void;
   'room:settings': (settings: Partial<Settings>) => void;
+  'room:deck': (data: { deck: Deck }) => void;
   'host:resume': (data: { code: string; hostToken: string }, ack: (res: Ack) => void) => void;
   'player:join': (
     data: { code: string; name: string; animal: AnimalId },

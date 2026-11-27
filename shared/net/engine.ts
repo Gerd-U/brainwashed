@@ -289,6 +289,9 @@ export class HostEngine {
     const now = Date.now();
     const s = this.state;
     switch (name) {
+      case 'room:deck':
+        this.commit(G.setDeck(s, data?.deck));
+        break;
       case 'room:settings':
         this.commit(G.updateSettings(s, data ?? {}));
         break;

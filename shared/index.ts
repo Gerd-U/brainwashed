@@ -2,6 +2,7 @@ export * from './types';
 export * from './events';
 export * from './animals';
 export * from './deck';
+export * from './deckCsv';
 export { socialMediaDeck } from './decks/socialMedia';
 export type { Backend, RoomChannel } from './net/backend';
 export { HostEngine, type RoomSnapshot } from './net/engine';

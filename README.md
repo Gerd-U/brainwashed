@@ -173,3 +173,4 @@ Cuando algo de la especificación chocaba o no estaba definido, se eligió la op
 18. **TypeScript 6.0**: se fijó porque typescript-eslint todavía no acepta TypeScript 7.
 19. **Estilos**: CSS plano (`client/src/styles/global.css` y `components/chibi/chibi.css`) en lugar de CSS modules.
 20. **Sonidos** generados con Web Audio, sin archivos de audio.
+21. **Mazos propios**: se importan en el lobby (✎ Edit decks) con dos CSV o texto pegado de Google Sheets. Cada mazo necesita entre 3 y 5 rondas de 6 parejas y una pregunta después de cada ronda menos la última. Se guardan en el `localStorage` del navegador del host, así que hay que importarlos en la laptop del proyector. La opción "Rounds" queda limitada a las rondas que tenga el mazo (con un mazo de 4 rondas, "5" juega 4). Los títulos de ronda de un mazo importado son "Round 1", "Round 2"…
