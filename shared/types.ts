@@ -44,6 +44,8 @@ export interface PublicQuestion {
   options: string[];
   endsAt: number;
   answeredIds: string[];
+  /** Joined while the poll was open: not expected to answer. */
+  excludedIds?: string[];
   /** Only after the result. */
   followUp?: string;
   answers?: Record<string, number>;

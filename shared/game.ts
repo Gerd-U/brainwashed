@@ -51,6 +51,8 @@ export interface InternalQuestion {
   /** Player ids in the order they answered. */
   answerOrder: string[];
   closed: boolean;
+  /** Players who joined while this question was open (they skip it). */
+  excluded: string[];
 }
 
 export interface InternalCard {
@@ -189,7 +191,7 @@ export function addPlayer(
   input: { id: string; name: string; animal: AnimalId },
 ): Result<GameData> {
   const name = input.name.trim().slice(0, 16);
-  if (state.phase !== 'lobby') return { ok: false, error: 'The game already started.' };
+  if (state.phase === 'finished') return { ok: false, error: 'This game is over.' };
   if (!name) return { ok: false, error: 'Write your name.' };
   if (!ANIMAL_IDS.includes(input.animal)) return { ok: false, error: 'Pick an animal.' };
   if (state.players.length >= MAX_PLAYERS) return { ok: false, error: 'The room is full.' };
@@ -206,6 +208,13 @@ export function addPlayer(
     pairsFound: 0,
     connected: true,
   });
+  if (s.phase !== 'lobby') {
+    // Late join: last in line, i.e. right before the current player in the rotation.
+    s.turnOrder.splice(s.currentTurn, 0, input.id);
+    s.currentTurn += 1;
+    // Joining during a poll: they play from the next one.
+    if (s.question && !s.question.closed) s.question.excluded.push(input.id);
+  }
   return { ok: true, value: s };
 }
 
@@ -515,6 +524,7 @@ export function startQuestion(state: GameData, now: number): GameData {
     answers: {},
     answerOrder: [],
     closed: false,
+    excluded: [],
   };
   return s;
 }
@@ -532,6 +542,8 @@ export function answerQuestion(
   if (state.pausedAt) return { ok: false, error: 'The game is paused.' };
   if (now > q.endsAt) return { ok: false, error: "Time's up!" };
   if (playerId in q.answers) return { ok: false, error: 'You already answered.' };
+  if (q.excluded?.includes(playerId))
+    return { ok: false, error: 'You joined during this poll. You play from the next one!' };
   if (!Number.isInteger(optionIndex) || optionIndex < 0 || optionIndex >= q.options.length)
     return { ok: false, error: 'Invalid option.' };
   const s = clone(state);
@@ -544,7 +556,7 @@ export function answerQuestion(
 export function everyoneAnswered(state: GameData): boolean {
   const q = state.question;
   if (!q) return false;
-  const online = state.players.filter((p) => p.connected);
+  const online = state.players.filter((p) => p.connected && !q.excluded?.includes(p.id));
   return online.length > 0 && online.every((p) => p.id in q.answers);
 }
 
@@ -713,6 +725,7 @@ function publicQuestion(state: GameData): PublicQuestion | undefined {
     options: q.options,
     endsAt: q.endsAt,
     answeredIds: [...q.answerOrder],
+    excludedIds: [...(q.excluded ?? [])],
   };
   if (!q.closed) return base;
   const winners = q.answerOrder.filter((id) => q.answers[id] === q.correctIndex);

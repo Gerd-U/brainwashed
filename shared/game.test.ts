@@ -320,6 +320,45 @@ describe('disconnections', () => {
   });
 });
 
+describe('late join', () => {
+  it('joins mid-game with 0 likes, last in line', () => {
+    let s = started(3);
+    s = G.advanceTurn(s, NOW, seeded());
+    const current = G.currentPlayerId(s)!;
+    const before = [...s.turnOrder];
+    const r = G.addPlayer(s, { id: 'late', name: 'Late', animal: 'owl' });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    s = r.value;
+    expect(s.players.find((p) => p.id === 'late')!.likes).toBe(0);
+    expect(G.currentPlayerId(s)).toBe(current);
+    const n = s.turnOrder.length;
+    // The player right before the current one in the rotation is the newcomer.
+    expect(s.turnOrder[(s.currentTurn - 1 + n) % n]).toBe('late');
+    expect(s.turnOrder.filter((id) => id !== 'late')).toEqual(before);
+    expect(G.addPlayer(s, { id: 'x', name: 'X', animal: 'owl' }).ok).toBe(false);
+  });
+
+  it('a player who joins during a poll skips it and plays the next one', () => {
+    let s = clearRound(started(2)).state;
+    expect(s.phase).toBe('question');
+    const r = G.addPlayer(s, { id: 'late', name: 'Late', animal: 'owl' });
+    if (!r.ok) throw new Error(r.error);
+    s = r.value;
+    expect(G.answerQuestion(s, 'late', 1, NOW).ok).toBe(false);
+    for (const id of ['p0', 'p1'])
+      s = (G.answerQuestion(s, id, 1, NOW) as { ok: true; value: G.GameData }).value;
+    expect(G.everyoneAnswered(s)).toBe(true);
+    s = G.nextRound(G.closeQuestion(s)!.state, NOW, seeded());
+    expect(s.turnOrder).toContain('late');
+  });
+
+  it('cannot join a finished game', () => {
+    const s = G.finishGame(started(2));
+    expect(G.addPlayer(s, { id: 'late', name: 'Late', animal: 'owl' }).ok).toBe(false);
+  });
+});
+
 describe('host controls', () => {
   it('pause freezes flips and moves deadlines forward on resume', () => {
     const s0 = started();

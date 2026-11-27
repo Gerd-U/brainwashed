@@ -41,11 +41,11 @@ export default function Join({
     });
   };
 
-  if (room && room.phase !== 'lobby') {
+  if (room && room.phase === 'finished') {
     return (
       <main className="player join">
         <Logo size="md" />
-        <p>This game already started. Ask the host for a new room.</p>
+        <p>This game is over. Ask the host for a new room.</p>
       </main>
     );
   }

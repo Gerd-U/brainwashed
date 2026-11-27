@@ -74,7 +74,9 @@ export default function HostQuestion({ state }: { state: GameState }) {
       {!result && (
         <div className="question-answered">
           <span>
-            {q.answeredIds.length}/{state.players.filter((p) => p.connected).length} answered
+            {q.answeredIds.length}/
+            {state.players.filter((p) => p.connected && !q.excludedIds?.includes(p.id)).length}{' '}
+            answered
           </span>
           <div className="answered-avatars">
             {q.answeredIds.map((id) => {

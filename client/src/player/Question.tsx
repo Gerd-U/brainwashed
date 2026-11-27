@@ -19,6 +19,7 @@ export default function Question({ state, me }: { state: GameState; me: Player }
   const result = state.phase === 'questionResult';
   const mine = q.answers?.[me.id] ?? sent;
   const answered = q.answeredIds.includes(me.id) || sent !== null;
+  const skipping = q.excludedIds?.includes(me.id) && state.phase === 'question';
   const left = secondsLeft(q.endsAt, now);
 
   const answer = (optionIndex: number) => {
@@ -32,6 +33,16 @@ export default function Question({ state, me }: { state: GameState; me: Player }
       }
     });
   };
+
+  if (skipping) {
+    return (
+      <main className="player waiting">
+        <Chibi animal={me.animal} state="idle" size={170} />
+        <h2>Welcome to the feed!</h2>
+        <p className="status">You joined during this poll. You play from the next round.</p>
+      </main>
+    );
+  }
 
   if (result) {
     const ok = mine === q.correctIndex;

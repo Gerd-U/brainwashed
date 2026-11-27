@@ -169,7 +169,7 @@ Cuando algo de la especificación chocaba o no estaba definido, se eligió la op
 14. **Pregunta**: se cierra antes de los 20 s si todos los conectados ya respondieron. Las opciones se barajan en cada celular con una semilla fija por jugador y pregunta, así no cambian si alguien recarga.
 15. **Desconexiones**: si el jugador de turno se desconecta, su turno se acorta a 10 s como máximo. Al recargar el host, los jugadores vuelven a aparecer conectados en cuanto Realtime los confirma, sin acortar el turno en curso.
 16. **Expulsar**: las parejas del jugador expulsado quedan en el tablero; en el recap aparecen sin nombre. Si era su turno, pasa al siguiente.
-17. **Unirse tarde**: no se puede entrar a una partida que ya empezó; solo reconectarse.
+17. **Unirse tarde**: se puede entrar a una partida en curso (no a una terminada). El jugador nuevo empieza con 0 likes y queda último en la fila, es decir, justo antes del jugador de turno en la rotación. Si entra durante una pregunta, no cuenta para esa pregunta (no la responde ni se le espera) y participa desde la siguiente.
 18. **TypeScript 6.0**: se fijó porque typescript-eslint todavía no acepta TypeScript 7.
 19. **Estilos**: CSS plano (`client/src/styles/global.css` y `components/chibi/chibi.css`) en lugar de CSS modules.
 20. **Sonidos** generados con Web Audio, sin archivos de audio.
