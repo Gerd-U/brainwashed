@@ -10,7 +10,7 @@ Host (projector, `/host`) shows the board; each phone (`/play/:code`) is a contr
 - client: React 19, Vite 8, TypeScript 6.0, react-router 8, framer-motion, qrcode.react, Web Speech API, plain CSS
 - shared: TypeScript, @supabase/supabase-js (Realtime broadcast + presence, RPC), Vitest 5
 - tooling: ESLint 10 + typescript-eslint, Prettier, tsx (scripts)
-- deploy: Vercel (static `client/dist`, see `vercel.json`) + Supabase (`supabase/migrations/`)
+- deploy: Vercel (static `dist`, see `vercel.json`) + Supabase (`supabase/migrations/`)
 
 ## Commands
 

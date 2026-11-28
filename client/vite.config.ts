@@ -17,5 +17,5 @@ export default defineConfig({
   define: { __LAN_IP__: JSON.stringify(lanIp()) },
   server: { port: 5173, host: true },
   preview: { port: 4173, host: true },
-  build: { chunkSizeWarningLimit: 1000 },
+  build: { outDir: '../dist', emptyOutDir: true, chunkSizeWarningLimit: 1000 },
 });

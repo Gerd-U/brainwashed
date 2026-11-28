@@ -94,7 +94,7 @@ Abrí <http://localhost:5173/host>.
 | `npm test`                        | Tests de reglas y de partidas host + celulares (Vitest)                    |
 | `npm run typecheck`               | Revisa tipos de shared y client                                            |
 | `npm run lint` / `npm run format` | ESLint y Prettier                                                          |
-| `npm run build`                   | Compila el sitio a `client/dist`                                           |
+| `npm run build`                   | Compila el sitio a `dist` en la raíz                                      |
 | `npm run preview`                 | Sirve el build en <http://localhost:4173>                                  |
 | `npm run bots -- ABCD 4`          | Mete 4 bots a la sala `ABCD` que juegan solos (usa las claves de Supabase) |
 
@@ -103,7 +103,7 @@ La página `/chibis` muestra los 10 personajes en sus 4 estados.
 ## Desplegar en Vercel
 
 1. En [vercel.com](https://vercel.com) → **Add New → Project** e importá este repositorio de GitHub.
-2. Dejá el **Root Directory** en la raíz. [`vercel.json`](vercel.json) ya define el build (`npm run build`), la carpeta de salida (`client/dist`) y las rutas de la SPA.
+2. Dejá el **Root Directory** en la raíz. [`vercel.json`](vercel.json) ya define el build (`npm run build`), la carpeta de salida (`dist`) y las rutas de la SPA.
 3. En **Environment Variables** agregá `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
 4. **Deploy**. El QR usa automáticamente el dominio de Vercel (por ejemplo `https://brainwashed.vercel.app/play/ABCD`). `VITE_PUBLIC_URL` es opcional, por si usás un dominio propio.
 
